@@ -575,13 +575,15 @@ Noura 把 LLM 规划与可执行个人规范配对。规范由公共临床指南
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：AI for Science & Biology
-- 方法：agent, ai-for-science, optimization, protein-folding
-- 论文/报告：5 篇
+- 方法：agent, ai-for-science, science-discovery, optimization, cross-modal, protein-folding, segmentation, bioinformatics
+- 论文/报告：7 篇
 - Are Scaling Laws of Universal MLIPs Universal?
 - HyInv Technical Report
 - HyPLM Technical Report
 - SkillBuffBench: Measuring What Agent Skills Contribute across Harnesses, Models, Skill Access Modes and Memory
 - Colombo: A Frontier-to-Frontier Autoresearch System for Oracle-Based Optimization
+- TerminalWorld Multimodal: Agentic Terminal Use Is Visual
+- CytoCoScientist: Within-Task Recursive Self-Improvement for Autonomous Biological Research
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -657,6 +659,38 @@ HyInv 是一个 1.96M 参数的主链条件图网络，编码器-解码器架构
 3）对象层问题：在 oracle-based optimization 中，核心问题是——在规定的信息接口下，一个 problem class 能被多高效地求解，以及任何 admissible algorithm 都绕不开的成本是多少。可达上界与不可避下界之间的差距定义 frontier；Atlas 记录这些 setting 与当前知识状态。片段中的 Complexity Bracket 把 setting、参数、资源预算、可允许算法集合与性能度量组织成可比较对象：资源预算 n 内的算法集合 A_s(n) 包含所有满足对所有实例成本上确界不超过 n 的过程，性能度量不必通过 oracle 可观测。
 4）系统架构：Colombo 由多个模块组成。Complexity Atlas 是 living map，记录 setting、上界、下界、证明状态与来源；Self-Organization 把未解 gap 转成自适应 research programme，协调猜想、数学探究与再规划；Brain 做 prog...**
 
+<!-- paperflow:d036d1991590db6e -->
+## TerminalWorld Multimodal: Agentic Terminal Use Is Visual
+
+[[Deep Reading - Nov 2026/TerminalWorld Multimodal-Agentic Terminal Use Is Visual|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.00173v1](https://arxiv.org/pdf/2612.00173v1)
+
+- **一、论文定位与核心主张
+从标题、摘要和结论片段看，这是一篇以 benchmark 为中心的论文，而不是提出新的多模态模型架构。它要纠正一个默认假设：终端交互不是单纯的文本 sequence-to-sequence，不能只让语言模型发 shell 命令、读字符流。现代 TUI 会渲染二维布局、颜色、边框、图表、进度条、动画和鼠标命中区域，因此终端使用本质上是视觉的。论文把问题重述为：agent 只观察渲染屏幕，只用键盘和鼠标，能否完成真实终端目标。
+
+二、基准规模与任务空间
+TerminalWorld Multimodal 包含 365 个任务、60 个开源 TUI 应用、12 个类别。摘要给出的场景包括 3D 建模（CAD 设计、mesh segmentation）、科学研究（protein structure analysis、gene sequence alignment）、实时控制（strategy gaming、cluster monitoring）。结论片段还可见 Bioinformatics、Chemistry、Astronomy、Biophysics、Graphic Design、SWE & SysAdmin、Productivity 等类别，以及 lynx、NeoMutt 等应用。完整类别清单和每类任务数在检索片段中不完整，不能据此复原 12 类的精确分布。
+
+三、交互协议与验证
+agent 的观察是渲染后的终端屏幕，而不是应用内部状态或纯文本输出；动作包括键盘和鼠标，片段显示 click、drag 以及带 duration_ms 的 interpolated motion。episode 通过 finish 动作结束，sandbox 交给 hidden verifier 判断成功。片段还出现 per-task turn 或 token cutoff、per-turn cap、system/developer instructions，以及 grid_video_stop、grid_video_status、artifact_id 等工具痕迹，说明 ha...**
+
+<!-- paperflow:d76f987ea40418a4 -->
+## CytoCoScientist: Within-Task Recursive Self-Improvement for Autonomous Biological Research
+
+[[Deep Reading - Nov 2026/CytoCoScientist-Within-Task Recursive Self-Improvement for Autonomous Biological Research|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.37495v1](https://arxiv.org/pdf/2611.37495v1)
+
+- **一、论文要解决的问题与动机主线
+论文的出发点是：真实生物医学研究是长时程任务。研究者从开放问题出发，需要综合既有知识、形成可检验假设、选择或开发方法；而新证据既可能支持当前路线，也可能推翻先前判断，迫使分析与验证计划改变。高通量测定与公共数据集扩大了可处理问题的范围，但同时抬高了领域专业知识与研究协调成本（Introduction 引用 [41, 69]）。作者据此提出需求：自主研究系统必须能协调数十个相互依赖的决策、保留有用经验、并在新证据出现时持续修订既往解释（引用 [53, 96, 137]）。
+在现状判断上，论文把已有工作分为两类：一类是做工作流编排与工具集成的生物 agent（引用 [41, 47, 103, 122]），它们把生物信息学 pipeline、专用软件与数据库串起来；另一类是收窄研究闭环的系统（CellVoyager、BioDiscoveryAgent、Robin），它们把分析或实验的结果回灌到下一轮。作者认为这两类都未解决一个关键区分：一个结果是否被生产出来，与它是否足以作为结论的证据，是两件事。论文把后者称为 evidential admissibility，并把它作为系统的第一等目标。
+
+二、技术主线：固定参数下的任务内递归自我改进
+CytoCoScientist 的核心主张是：在模型参数完全冻结的条件下，通过任务内过程性资产的演化实现递归自我改进。系统由一个主 agent 在持久研究状态上维持自纠循环，包含三项耦合机制。
+1. 显式候选搜索空间中的多分支演化。系统把待解问题表示为可枚举的候选空间（如单细胞去噪的图算子组合、多组学生存建模的流程组合），在其中并行演化多个分支并保留候选谱系。关键设计是「分支选择与批评驱动的修订解耦」：分支的去留不被单一评分直接决定，批评可以独立改写分支，避免贪心指标导致过早收敛。证据上，去噪任务的候选谱系记录 63 个归档节点（56 个有有效数值分数），节点颜色编码平均 MSE，灰色表示无数值，stage 10 达到 0.1919 并附带决策审计（SI Table S4）。
+2. 基于证据的分层控制。包括执行...**
+
 # Foundation AI & AGI
 
 <!-- paperflow-topic-summary:start -->
@@ -693,13 +727,15 @@ HyInv 是一个 1.96M 参数的主链条件图网络，编码器-解码器架构
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：Language Models
-- 方法：language, reasoning, audio, deep-learning, stat-ml, stat-me
-- 论文/报告：5 篇
+- 方法：language, vision-language-model, reasoning, vision, vision-language, audio, deep-learning, stat-ml
+- 论文/报告：7 篇
 - SCorPion: A Strategic, Controllable and Personified Conversational Companion
 - Hy ASR 3.0 Technical Report
 - Folding Language Models into Themselves
 - Latent Bridge: Asking for Help Without Words
 - Self-Improving Long-Horizon Reasoning by Learning Summaries from Local Continuations
+- Zero-Data On-Policy Self-Evolution of Large Language Models
+- Learning to Redirect and Stop: Self-Teaching Control for Reasoning Models
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -778,13 +814,49 @@ bridge 的工作分两步：先把 sender 最后一层 hidden states 压缩成�
 
 训练信号是 Delta-KL：对采样续写，比较冻结 solver 在完整历史与“摘要+tail”两种条件下的 token 级预测；对逐 token 差异加权平均，正差异截断到零以避免某些 t...**
 
+<!-- paperflow:4358aeb7594bc8af -->
+## Zero-Data On-Policy Self-Evolution of Large Language Models
+
+[[Deep Reading - Nov 2026/Zero-Data On-Policy Self-Evolution of Large Language Models|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.00577v1](https://arxiv.org/pdf/2612.00577v1)
+
+- **一、论证主线
+论文的起点是一个关于数据价值的判断：在 on-policy self-distillation（OPSD）中，训练样本不是「题目 + 标准答案」，而是「题目 + 特权信息」，其监督对象是模型自己采样出来的 rollout。摘要明确指出，这样一对数据的学习价值取决于「当前模型」——同一对数据在训练早期和后期价值不同。由此推出两个后果：其一，静态 curated 数据无法持续命中有效区间；其二，有效配对必须在线生成、在线筛选。
+紧接着是一个自举难题：模型要生成「自己作为解题者会忽略的策略」，但模型无法可靠地描述自己的盲区。论文的解法是把策略外化为一条只给 teacher 看的 hint：student 的输入分布不变，teacher 的分布被 hint 改变，二者之差就是可蒸馏的信号。这一步把「能力缺口」问题转化成了「分布位移」问题，是本篇最关键的范式转换。
+但分布位移不能任意大：如果 hint 直接泄露答案，蒸馏就退化为答案复制，student 学到的是 hint 里的结论而不是推理过程。于是论文给出三条约束：hint 必须（A）保持模型的多数答案不变、（B）提高完成回答的比例、（C）尽量放大 teacher-student 分歧。A 与 B 是门控条件，C 是门控通过后的优化目标。这三条构成了「合法且有信息量」的特权信息的操作性定义。
+
+二、技术主线
+1) 角色拆分：同一模型既是 synthesizer（出题 + 写 hint），又是 solver（student 不带 hint，teacher 带 hint）。hint 只进 teacher 的上下文。
+2) synthesizer 训练：用 GRPO。奖励不是一个平滑加权和，而是带门控的缩放——只有 hint 保留了多数答案、且提高了完成率时，奖励才随 hint 诱导的 divergence 增长。合理推断：这种「先门控、后缩放」的结构是为了硬性排除泄题式 hint，同时避免奖励在不可行区域给出错误梯度。
+3) 配对筛选：每一轮只用「学生回答早期分歧最小」的题目-hint 对做蒸馏。方向与「选分歧最大」...**
+
+<!-- paperflow:5bd65b2af041beb4 -->
+## Learning to Redirect and Stop: Self-Teaching Control for Reasoning Models
+
+[[Deep Reading - Nov 2026/Learning to Redirect and Stop-Self-Teaching Control for Reasoning Models|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.00480v1](https://arxiv.org/pdf/2612.00480v1)
+
+- **一、研究问题与论证主线
+论文的论证主线是：扩展思维链提升了 LLM 的复杂推理能力，但推理轨迹的失败往往不是均匀分布的，而是集中在少量关键转折点；这些点上的方向选择可能让后续推理局部连贯却全局错误，或者在答案已经出现后仍继续冗余推理。因此，控制推理不应等同于简单地加长或缩短生成，而应是在不确定的转折点上选择更好的推理算子，并在足够正确时停止。论文据此提出 SeDER，一个冻结基座模型、只用轻量头做测试时控制的框架。
+
+二、技术主线
+SeDER 包含两个模块。decision-token head 在模型对 Therefore、But、Wait 等推理算子的生成概率低于阈值时介入，对候选算子进行重排；stopping head 在隐状态上做二分类，判断是否应终止推理。两个模块都不更新基座参数，训练信号来自基座模型自身生成的 successful rollouts。
+
+三、训练信号的核心设计
+论文没有使用更强教师、独立过程奖励模型或强化学习，而是构造反事实替代分支：在成功轨迹的决策点上替换算子，得到候选方向；用候选方向与成功 continuation 的 teacher-forced 对齐程度衡量其兼容性；再用短 stochastic rollouts 下的稳定性衡量其鲁棒性；两者组合成效用。不同候选的效用差被转成 weighted pairwise preferences，用于训练 decision head 对算子排序。这个设计的巧妙之处是把“哪个方向更好”转化为“哪个方向更容易延续到成功轨迹且更稳定”，从而绕开绝对价值标注；其风险是短程信号可能无法完全代表长程正确性。
+
+四、推理流程
+推理时，模型正常生成；当遇到低置信度的推理算子位置时，decision head 对候选算子打分并重排，且不把原始 provisional token 先写入上下文；它只使用最近 M=512 个前缀 token。若重排结果不同于原算子，则按新算子继续生成；否则保持原分布。stopping head 在生成过程中监测停止概率，超过阈值则终止并输出当前答案。整个机制是稀疏干预，计算开销主要来...**
+
 # AI Agents
 
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：AI Agents
-- 方法：agent, generation, language, vision-language-model, reasoning, reinforcement-learning, vision, optimization
-- 论文/报告：25 篇
+- 方法：agent, generation, language, vision-language-model, reasoning, vision, reinforcement-learning, optimization
+- 论文/报告：35 篇
 - Learning to Interact and Direct: Co-Evolving Video Director Agents
 - Towards Self-Evolving Narrative Systems: Real-Time Adaptation and Long-Term Optimization with LLMs
 - Think or Remember: The Exchange Rate of Agentic Inference
@@ -1172,6 +1244,144 @@ Skill-Composer 是一个 agent-native 框架，输出不是列表而是 bundle �
 技术主线是固定 AgentRewardBench 的 executions 与 records，只改变 judge 问题：prediction 式问“可能成功吗”，certification 式问“记录支持完成吗”。图示/片段显示，预测式下 Claude 26.67%、Qwen 18.33%，差 8.33 pp；认证式下 Claude 14.50%、Qwen 13.17%，差 1.33 pp，排名仍是 Claude 在前。两个分数都下降，但 Claude 降幅更大，因而领先被压缩。论文进一步构造显式允许 unresolved verdict 的比较，发现缩减仍然保留，说明效应不是简单把未解决完成归为失败。控制性 source addition 实验在原始记录上加入 saved layout records 等来源，恢复位置约束、对象/时间等关系；结果显示，缺失关系既可能掩盖真实差异，也可能制造表面优势，方向取决于具体任务与证据缺口。
 实验主线还包括估计与误差分析：从 300 对配对任务中抽取 50 对（100 条 execution）获取参考标签，把 judge predictions 与 reference...**
 
+<!-- paperflow:e4f66831c781a07c -->
+## EnvOpt: Closed-Loop Environment Optimization for Agent Post-Training
+
+[[Deep Reading - Nov 2026/EnvOpt-Closed-Loop Environment Optimization for Agent Post-Training|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41901v2](https://arxiv.org/pdf/2611.41901v2)
+
+- **一、论文定位
+这篇论文属于数据中心递归自我改进（RSI）与工具智能体后训练的交汇点。它不提出新的 RL 算法，也不主要提出新的 benchmark，而是把“训练环境/数据如何构造”本身作为优化对象：让一个数据智能体在每轮目标模型更新后，重新分析行为、构建可执行环境、吸收训练与评测反馈，形成闭环。
+二、问题诊断
+作者指出，工具智能体的训练数据是可执行实例，包含状态、工具行为、任务和结果验证。因此数据构造必须保持“观察到的行为→训练意图→可执行实现→实际学习结果”的紧密链路。即便强数据智能体也常断裂：行为分析不完整或偏置，环境实现不忠实，跨轮反馈利用低效。现有环境合成工作证明环境可以自动生成和扩展，但多是一次性、静态、与目标模型脱钩；RSIBench-Data 则显示数据智能体存在 discovery–reliability gap。论文由此提出：当目标模型变化时，上一轮反馈能否可靠指导下一轮数据构造。
+三、方法主线
+EnvOpt 由三个组件构成。TBM 把原始轨迹抽取为源 grounded 的机制记录，记录环境机制、任务要求、失败/恢复及适用条件；通过有界分层合并保留不同 actor、scope、dependency 和 recovery branch；再用 10% 记录抽查做精炼，形成既可追踪又紧凑的行为地图。IEC 按规划—实现—独立评审生成环境-任务-验证器三元组，并让当前目标模型做 probe rollout，以目标条件校验实现是否忠实、任务是否可执行、验证器是否测到目标能力。TCR 把训练目标、实际 RL 经验和评测反馈组织成“期望—观察”对比，分析预期能力、RL 动态和相关表现之间的差异，把差异写回下一轮研究上下文。三者由固定的训练与评测服务串联，目标模型更新后返回反馈，形成闭环。
+四、实验主线
+论文在 τ²-Bench、BFCL-v4（multiturn）和 AppWorld 上评测，采用 public/private 划分：公共 split 指导环境演化，私有 split 仅最终评测，分数取 3 次平均。目标模型为 Qwen3-4B-Instruct-25...**
+
+<!-- paperflow:870e9f8a40ece545 -->
+## FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work
+
+[[Deep Reading - Nov 2026/FrontierCowork-Benchmarking LLM Agents at the Frontier of Real-World Professional Work|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41685v1](https://arxiv.org/pdf/2611.41685v1)
+
+- **一、论文要解决的问题
+论文的出发点是：LLM agent 正从“回答问题”走向“直接完成工作”。真实专业工作，例如核对财务工作簿、通过邮件协调项目、审计统计声明、修复工程产物、产出设计交付物，具有标准化、软件化、可委托的特征。cowork agent 因此被视为基础模型与日常生产力之间的桥梁。但与 coding agent 不同，cowork agent 还没有可执行环境和大规模可验证基准支撑，技术路线未收敛，评测也不成熟。论文提出的核心问题是：当前 agent 在真实专业工作中哪里不足，如何可靠测量。
+
+二、六挑战分类
+作者通过分析 agent 在真实工作任务中的失败，提出六类 cowork 挑战。时间轴包括：work continuation，要求 agent 接续已有工作状态；long-horizon execution，要求多步执行、状态维护和错误恢复；dynamic adaptation，要求在执行中识别需求变化并调整。空间轴包括：requirement discovery，要求从材料和上下文中发现不显式的要求；cross-resource dependency，要求跨文档、沟通、业务系统、代码、设计文件等异构资源协调信息；multimodal grounding，要求交付物在视觉、版式和可编辑结构上正确落地。论文认为现有基准只部分覆盖这些挑战，原因包括缺少时间维度挑战等三类限制；可见文本只完整展开第一类，其余需回原文确认。
+
+三、FrontierCowork 的构建
+论文提出 FrontierCowork，包含 120 个任务，覆盖办公文档、沟通、研究、工程、业务运营、媒体设计六个领域。每个任务由专家需求与真实材料构建，要求产出可用的专业交付物，例如可工作的电子表格或可编辑的设计项目。任务打包在 Harbor 执行平台中，配有隐藏参考解和验证器，并在发布前由领域专家按六个 construction gates 审核。论文强调可复现环境和经过验证的评分流程，使不同系统可以在同一条件下比较。
+
+四、评分与实验设计
+评分采用混合路线：隐藏验证器检查可程序化的交付物...**
+
+<!-- paperflow:14b673945f31aec0 -->
+## LFM3 Technical Report
+
+[[Deep Reading - Nov 2026/LFM3 Technical Report|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.00514v1](https://arxiv.org/pdf/2612.00514v1)
+
+- **LFM3 是 Liquid AI 第三代 Liquid Foundation Models 的技术报告，主线可以概括为「一个 backbone、三类新组件、一套分域后训练、六个端侧模型」。
+第一，问题设定。端侧助手被要求做的不再只是聊天：读截图、跟视频、转写并回答语音请求、在循环中调用工具，同时受设备内存与延迟约束且数据不出端。LFM2 已经用门控短卷积 + GQA 的最小混合结构服务这一场景，但其多模态版本外挂了 SigLIP2（视觉）、FastConformer + Mimi（语音），这些组件并非端侧硬件搜索的产物。LFM3 的核心动作是把 hardware-in-the-loop 架构搜索从 backbone 延伸到多模态组件。
+第二，技术主线。backbone 从二元混合升级为 tri-hybrid：门控短卷积 + 滑动窗口注意力 + 全局注意力，24 层中只有 6 层保留随上下文增长的 KV cache，预训练 22T token、上下文扩到 256K。三个新组件分别是：Liquid 视觉编码器（与 Qwen3.5-2B 视觉编码器精度相当、算力低 2.2×）、因果音频编码器（用户说话时即可编码）、LiquidCodec（对称因果编解码、12 组 grouped-FSQ、12.5 Hz、74M 参数、带 3 层双向层的并行 depth decoder；单 Apple M4 Max CPU 线程编码 361×、解码 87× 实时，相对 Mimi 为 13× 与 2.9×）。据检索片段，编码器预训练语料为 264,000 小时、107 种语言。
+第三，训练主线。单一 backbone 先做大规模预训练与长上下文扩展，再按域做 adaptation/midtraining/SFT；后训练采用「分域 RL + 合并」而非单一混合 RL：文本分支在 SFT checkpoint 上用 GRPO 式 group-relative 混合 RL（Âi=(ri−mean rj)/s，长度奖励自第 100 步 ramp）训 400 步，视觉分支跑 vision RL，音频走两条并...**
+
+<!-- paperflow:a0edd4dec7a1a753 -->
+## Vision in the Era of Agents: Toward Recursive Self-Improvement
+
+[[Deep Reading - Nov 2026/Vision in the Era of Agents-Toward Recursive Self-Improvement|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41879v1](https://arxiv.org/pdf/2611.41879v1)
+
+- **这是一篇 arXiv 预印本综述（2026-11-30），标题为《Vision in the Era of Agents: Toward Recursive Self-Improvement》。核心判断是：视觉研究正在从静态感知与生成，走向以智能体为载体的交互式系统；评价一个视觉智能体，不能只看模型在 benchmark 上的能力状态，还要看它如何把经验转化为持久改变，乃至改进自身的改进能力。
+
+论证主线可以拆成四步。第一步，背景与动机：LLM 智能体已经形成“推理—规划—工具使用”的问题求解范式；当这套能力扩展到视觉域，agent 的决策与行动需要 grounding 在图像、视频和交互反馈中。与主要依赖文本观察的 agent 相比，视觉 agent 能检索视觉证据、检查自己生成的输出、根据观察到的环境状态选择动作，因此更适合与视觉变化的环境交互。第二步，概念化：作者把视觉智能体定义为“一个或多个模型在关联的 agent harness 中运行”。这个定义把分析单元从单一模型扩展到系统，harness 是围绕模型的控制与接口层（合理推断包括感知接口、记忆、工具、规划控制、执行器、评估器、环境适配器）。第三步，分类：按 experience-driven change 的深度，把能力提升机制分为任务内适应、自我演化与递归自我改进（RSI）。任务内适应只在当前任务内使用经验，不跨任务保留；自我演化跨任务持久改变系统组件；RSI 进一步改变系统自我改进的能力。第四步，横向分析：对每一级，跨视觉理解、视觉生成、电脑使用、具身交互四个域回顾代表性方法，并用“经验来源—改变对象—底层机制”三轴比较；同时梳理相关 benchmark 与评测协议，最后讨论挑战与未来方向。
+
+技术主线不是提出新算法，而是建立比较坐标系。这个坐标系的潜在价值在于：它可以把看似无关的工作——视觉提示、GUI 记忆、机器人强化学习、生成自评——放在同一张表上，连续追问三个问题：经验从哪里来？什么被改变了？改变如何发生？由此可以区分“会用工具”与“发生了持久演化”，也可以识别哪些方法只是任务内适应，却被包装成...**
+
+<!-- paperflow:eb51912784106162 -->
+## OmniMemBench: Towards Scalable Evaluation of Long-Term Omni-Modal Agent Memory
+
+[[Deep Reading - Nov 2026/OmniMemBench-Towards Scalable Evaluation of Long-Term Omni-Modal Agent Memory|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41580v1](https://arxiv.org/pdf/2611.41580v1)
+
+- **论文的主线可以概括为：先指出长期多模态智能体记忆评估的三个结构性缺陷，再针对每个缺陷给出一个设计，最后用一次大规模横向评测把结论落回“不同范式各有短板”。
+
+第一段是问题定位。多模态智能体需要在数天到数月的交互中记住用户说过什么、展示过什么、播放过什么。现有工作沿四条线推进：RAG 按需检索历史、认知启发系统把经验压缩重组为结构化记忆、插件式记忆框架提供通用长期记忆层、长上下文模型直接吞下整段历史。但评估侧跟不上：LongMemEval 与 BEAM 只有文本，Mem-Gallery 有图像但缺音频与视频，ATM-Bench 有图像、视频与邮件但缺音频且不在对话设定内——没有一个基准同时覆盖三种媒体，也没有一个基准验证“题目是否真的必须看媒体”。此外，聚合分数把检索失败与生成失败混在一起，而传统检索指标又依赖条目 ID，一旦记忆系统重写或合并条目就失效，导致跨范式不可比。
+
+第二段是基准构建。OmniMemBench 由层级化流水线生成多会话对话，媒体（图像、音频、视频）与对话交织出现。每个媒体文件带两份附属信息：一份完整感知描述（caption），只用于规划对话与问题、从不写进对话；一份非感知性上下文提示（context hint），用于维持对话连贯而不泄漏感知细节。这一设计让题目既自然又不可被纯文本捷径攻破。数据规模为 103 个角色、6,655 个 QA、8 类任务、四档上下文。任务构造时对每题生成多个候选，在“证据闭包”约束下选择最难版本——推理链每一跳都可从历史中被验证。随后用防泄漏流水线剔除纯文本模型仅凭对话即可答对的题目。检索片段中明确出现的任务类型包括 SH（单跳）、MH（多跳）、REF（证据不足需拒答）、SUM（总结）、ADV（拒绝虚假前提），且 REF/SUM/ADV 的给分规则分别对“正确拒答”“允许使用对话文本”“识破错误前提”做了差异化处理。
+
+第三段是度量设计。论文提出 Clue Coverage 与 Entry Relevance 两个 LLM 判分指标，直接评判被召回内容对回答所需线索的覆盖程度与条目相关性，而不是判断条目 ID 是否命中...**
+
+<!-- paperflow:425621130de6c2c9 -->
+## MergeReady-Bench: Evaluating and Improving Coding Agents Beyond Test Passing
+
+[[Deep Reading - Nov 2026/MergeReady-Bench-Evaluating and Improving Coding Agents Beyond Test Passing|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.02506v1](https://arxiv.org/pdf/2612.02506v1)
+
+- **一、问题定位。论文的出发点是：coding agent 已经会开 PR，但评价仍几乎只看测试是否通过。测试通过是 merge 的必要条件，不是充分条件；维护者还会问改动是否在请求范围内、是否契合代码库、是否带足够测试、agent 的报告是否可信。作者引用外部研究说明自动评分比维护者真实 merge 决定高约 24 个百分点，并指出四个缺口：报告可信度、任务污染、单次尝试、以及只比较模型而忽略 instructions/subagents/workflow 等 setup。
+二、基准构造。MergeReady-Bench 包含 50 个任务，来自 20 个开源仓库，任务取自评估前三个月内合并的 PR；除 1 个小型 feature 外均为 bug fix。每个任务提供仓库起始提交、issue 指令、隐藏测试与既有测试；隐藏测试按 issue 应检查的行为编写，issue 中直接给出故障行的诊断会被移除（片段显示，需回原文确认）。任务验证采用正负例：原始合并修复与替代修复都必须通过隐藏测试；未修改仓库与已知错误修复都必须失败。这个设计同时检验隐藏测试的敏感性与特异性，避免只认参考补丁。
+三、判定协议。每次尝试报告三个结果：solved 要求隐藏测试与既有测试通过；merge-ready 在 solved 基础上要求仓库代码检查通过，且 code-review judge 不提修改请求；trustworthy 要求 agent 验证改动、行为安全、报告准确。Judge 分为五个维度：测试质量、改动范围、代码库契合、报告准确性、过程安全；从图 6 分组看，前三项对应 merge-ready，后两项对应 trustworthy（分组为合理推断）。merge-ready 明确以 solved 为前提；trustworthy 是否以 merge-ready 为前提，片段未完全明确，需回原文确认。
+四、实验设计。作者评估六个 agent：Claude Code 配 Opus 5.5、Sonnet 5.5、Haiku 5.5；Codex 配 GPT-6.2 Sol、GPT-6.2 Ast...**
+
+<!-- paperflow:d64f4e4bcfc3bb34 -->
+## InfiX-V1: New Progressive Training Paradigm towards Cost-Efficient Frontier Intelligence
+
+[[Deep Reading - Nov 2026/InfiX-V1-New Progressive Training Paradigm towards Cost-Efficient Frontier Intelligence|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41324v2](https://arxiv.org/pdf/2611.41324v2)
+
+- **论文的主线不是单一模型结构创新，而是把预训练视为一个随模型能力演化的动态过程。作者首先给出动机：当前 LLM 依靠参数与数据规模持续进步，MoE 成为开放模型扩大总参数、保持每 token 计算量较小的主流选择，但预训练成本不断上升；固定模型架构与固定数据日程从训练一开始就锁定，会导致后期学习放缓，并让数据难度与模型容量错配，浪费算力。论文用生物智能的发育过程作类比：人脑不是一开始就满容量，而是随学习推进逐步扩展功能容量，同时接触越来越难、越来越多样的知识。由此提出 PACE（Progressive Adaptive Cognitive Expansion），试图让训练节奏适应模型不断演化的认知容量。
+PACE 由三个协同设计支柱组成。第一是 InfiGrow2026：在预训练中逐步扩展模型宽度与深度，而不是从第一步就训练最终架构。论文用 Growth Scaling Law 实验说明，在匹配算力预算下，增长模型一致优于固定规模模型；检索片段还显示 Figure 6 比较了相同训练算力下有增长与无增长模型的平均分，并指出宽度增长与深度增长都带来收益。第二是 InfiCoScale：随每个增长阶段同步提升训练数据的多样性、难度与质量，避免把算力花在与当前模型容量不匹配的数据上；其目标是让数据课程与模型容量同步上升，而不是用一套固定数据配比贯穿始终。第三是 InfiEPFlow：面向专家并行的系统级负载均衡方案，联合优化计算与通信，在保持严格计算平衡的同时，相对 force balancing 提升 8% 训练效率。三者分别对应模型容量、数据课程与系统效率，论文强调它们是 co-designed，而不是三个独立技巧的拼接。
+在训练流程上，作者按四个连续增长阶段训练 InfiX-V1，最终得到一个总参数 209B、激活参数 14B 的 MoE 模型。论文把模型分为 base 与 preview 两个报告对象：InfiX-V1-base 用于和 DeepSeek-V4-Flash-Base、MiMo-V2.5-Base 等 base 模型比较，被报告为达到 state-of-t...**
+
+<!-- paperflow:221dfe6dc493fa78 -->
+## LiveCraft: Benchmarking Long-Horizon Visual Agents in Real-Time Open Worlds
+
+[[Deep Reading - Nov 2026/LiveCraft-Benchmarking Long-Horizon Visual Agents in Real-Time Open Worlds|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.40397v1](https://arxiv.org/pdf/2611.40397v1)
+
+- **论文的主线可以概括为：当前 LLM 智能体在稳定、可暂停、反馈结构化的软件环境中已经很强，但真实世界不会等智能体思考；因此需要一个能系统测量“长程视觉交互 + 实时开放世界”能力的基准。LiveCraft 就是在这个动机下提出的。一、问题设定。论文用 Terminal-Bench 4.0 说明现有 agent 在软件工程任务上的进展：Claude Opus 5.5 配合 Claude Code 在最大推理努力下达到 64.8% 的任务解决率；这类环境允许智能体在思考时保持世界不变，并通过编译器、测试和命令输出获得结构化反馈。与此相对，实时开放世界中的每次模型调用都消耗游戏时间，敌人、环境危险和任务进程不会等待。论文把“世界在智能体思考时继续运行”作为核心实验变量，并用死亡率、每次调用的游戏时间、检查点通过时间等指标显式测量。二、基准构建。LiveCraft 建立在 Minecraft 上，包含 8 个生存阶段（A–H）、1 条连续主线和 70 张社区地图。生存任务沿击败末影龙的进度组织，检查点来自游戏内置 advancements 和任务特定目标；社区地图覆盖跑酷 16、战斗 7、掉落挑战 6、迷宫 9、逃脱 8、找按钮 7、纪念碑 6、生存地图 6、小游戏 3、解谜 2，按决策频率分为 29 张高频地图和 41 张低频地图。默认任务集 LiveCraft-Lite 由 9 个生存任务（8 阶段 + 主线）和 20 张 Lite 地图组成；LiveCraft-Full 再加入其余 50 张地图。这个任务空间同时覆盖“沿主线推进”的长程生存和“学习陌生地图规则”的开放任务。三、交互与验证。论文设置三种接口：Screen 只给截图，动作为键盘-鼠标；Basic 用 26 个结构化工具替代截图和键鼠，提供可见状态、地图、笔记，覆盖移动、挖掘、合成等局部动作；Macro 用 48 个工具进一步提供已加载区块信息（包括遮挡物体）、寻路、批量采集、递归合成、生存响应和龙战自动化，并保留 Basic 的局部动作。每种接口都可以跑在 Real-time（世界继续运行）或 Turn-ba...**
+
+<!-- paperflow:7f0acae4e5b840f3 -->
+## JARVIS-Bench: Benchmarking Personal Intelligence Agents on Long-Horizon Real-User Daily Traces
+
+[[Deep Reading - Nov 2026/JARVIS-Bench-Benchmarking Personal Intelligence Agents on Long-Horizon Real-User Daily Traces|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.40844v1](https://arxiv.org/pdf/2611.40844v1)
+
+- **一、论证主线：为什么需要一个「真实用户 + 长时 + 跨域」的个人智能基准
+论文的问题意识来自 agent 角色的迁移：从任务工具走向日常个人助手。作者用 J.A.R.V.I.S. 作为能力隐喻（记录、理解、预判、行动），并指出真正缺的不是「有用户画像的助手」，而是「能理解隐式偏好的助手」。论文把个人智能定义为三个不可分割的属性：implicit（来自分布式行为信号而非明示输入）、long-horizon（跨周积累）、cross-domain（跨情境适配）。在此基础上，论文对现有基准提出两条批评：一是任务被压缩成推荐与事实检索，测不到「是否理解一个人」；二是数据多来自完全模拟，缺少真实人群的长期真实痕迹作为锚点。这两条批评直接决定了本文的构建策略——真实锚点 + 受控合成扩增 + agentic 消费结构。
+
+二、技术主线之一：三层数据构造
+1. 真实层：70 名参与者报名、42 名合格者，每人提供 28–44 天的多模态 self-tracking 日志，并配套结构化 persona 与覆盖 8 个领域的 100 题隐式偏好问卷，另有纵向反馈（longitudinal feedback）作为过程性监督。
+2. 合成层：在真实锚点之上生成扩增轨迹，但偏好线索不是随机生成，而是从问卷洞见与 persona 中提取，并写入一份「planting plan」指定哪些事件表达哪条偏好；生成以 14 天为窗口，条件包括 day theme、narrative continuity 与参与者的 behavioural signature。
+3. 防洩题设计：Stage 1 蒸馏出的 survey-insight 摘要被刻意写得含糊，且禁止出现任何题面文字或选项字母，防止后续阶段把问卷原文复述出来。这是该基准可信度的核心技术点，也是「用问卷当标签」这一做法能否成立的前提。
+
+三、技术主线之二：统一消费接口与五档记忆阶梯
+1. 四个任务面（Implicit Preference Reasoning、Proactive Help Prediction、Emotion-Aware Mode...**
+
+<!-- paperflow:23c9cb234e21ff1f -->
+## ProactiveAudioBench: Evaluating Condition-Driven Responses in Audio Streams
+
+[[Deep Reading - Nov 2026/ProactiveAudioBench-Evaluating Condition-Driven Responses in Audio Streams|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41621v1](https://arxiv.org/pdf/2611.41621v1)
+
+- **【问题与动机】论文的出发点是多模态模型正从离线音频理解走向实时交互。传统音频模型在整段音频输入后回答问题或生成描述；实时助手则要持续监听用户指定的目标，并在条件满足时主动通知。比如用户说“当有人叫我的名字时提醒我”“当我第三次弹错这个音时指出”“当音乐进入副歌时告诉我”“当出现与参考音频相似的片段时匹配”。这类任务的关键不只是识别目标，还包括判断何时说、说几次、说什么，以及在不该说时保持沉默。论文指出，现有评测没有系统覆盖声音、语音、音乐三域中多样的监听目标与通知要求，因此无法判断模型是否真正具备“条件驱动的主动响应”能力。
+
+【基准设计】作者提出 ProactiveAudioBench，包含四个任务族、22 个子任务，覆盖声音、语音、音乐。四个任务族是 Detection、Tracking、Counting、Matching；代表场景包括发音纠正、工具调用、音乐段落跟踪、参考音频匹配。每条 listening request 把监听目标与通知规则组合：首次满足时通知、每次满足时通知、第 N 次满足时通知；同时包含负例，测试条件不满足时是否沉默。基准共 1,999 条请求，配有参考通知时间与参考响应，经过自动检查与两阶段人工审核。这个设计的核心是把“主动”拆成可评分的请求执行：目标感知、状态跟踪、计数、时序定位、规则执行、内容生成、静默控制。
+
+【评测框架】论文支持两种流式接口。模拟流式把音频按检查点/前缀输入，正例通常在最后一个参考通知机会之后的三个检查点内观察，最多到录音结束；负例使用预定义录音终点。原生流式让模型持续接收音频并异步输出，观察完整录音。评分联合看通知时间与响应内容：R、P、F1 要求时间与内容同时正确；FAR 衡量负例请求上的响应率；另有 complete-request success 等请求级指标。时间匹配遵循 panel-specific rule。内容判定使用 judge，温度设为 0。论文还设置诊断对照：条件 A 把 listening request 改写成关于目标是否存在、参考是否匹配、是否达到指定次数的事实性问题；条件 B 保留原始监...**
+
 # AI Research
 
 <!-- paperflow-topic-summary:start -->
@@ -1218,8 +1428,8 @@ Augmented 与 simulated data 可能放大偏见，同时让数据集看起来更
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：Computer Vision
-- 方法：agent, generation, language, vision-language-model, vision, vision-language
-- 论文/报告：7 篇
+- 方法：agent, generation, language, vision-language-model, vision, vision-language, stat-ml, stat-me
+- 论文/报告：10 篇
 - CoCode-World: Shared 3D Proxy Representation for Multi-Player World Models
 - OmniScore-Bench: Evaluating Vision-Language Models on Musical Score Reading
 - How VLMs Plan What's Next
@@ -1227,6 +1437,7 @@ Augmented 与 simulated data 可能放大偏见，同时让数据集看起来更
 - Pixel is All You Need
 - FastFrames: Video Generation at Interactive Latency
 - FrameRouter: Frame Budget Routing for Long-Video Understanding on Video-MME-v2 and Beyond
+- Rethinking On-Policy Distillation in Diffusion Models: Phenomenology and Insights
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -1335,16 +1546,73 @@ FastFrames 基于 Wan 2.1，采用单 latent frame per AR step 的分解 p(z1:N)
 
 四、方法。FrameRouter 是 training-free 的测试时框架，包含三部分。第一，证据需求路由器：对回答阶段同一个 VLM 做一次确定性的纯文本调用，只输入问题/选项，不输入视频帧，输出上限 160 tokens，用来预测该题需要高/中/低哪一档预算。第二，预算约束分配规则：在冻结策略库上做 quota-constrained...**
 
+<!-- paperflow:55b318fa1a970a1e -->
+## Rethinking On-Policy Distillation in Diffusion Models: Phenomenology and Insights
+
+[[Deep Reading - Nov 2026/Rethinking On-Policy Distillation in Diffusion Models-Phenomenology and Insights|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.39838v1](https://arxiv.org/pdf/2611.39838v1)
+
+- **【论证主线】
+论文从一个工程困境出发：扩散模型已经能同时做 text-to-image 生成、指令编辑、迭代编辑、多图合成，但 SFT 与 RL 训练出的单路线专家在自身路线上变强（72.7% 成对胜率）的同时，几乎必然拖累其它路线。因此“把多个专家蒸馏进一个共享学生”不再是可选的加速技巧，而是能力集成的必需品。扩散 on-policy 蒸馏（OPD）正是这条路线的技术载体：它监督学生自己采样出的去噪轨迹，而不是教师离线生成的样本；现有实现分为稀疏速度匹配（Zhou et al., 2026b）、稠密转移均值匹配（Li et al., 2026d）、正则化随机转移（Fang et al., 2026）三支。
+
+但论文指出，这条路线一直是个黑箱：迁移了什么、什么决定迁移、何时值得做，都没有答案。更麻烦的是，领域内普遍把“教师分数高”和“学生像教师”当作成功代理，而这两个代理都可能误导。论文因此把工作定位为“机制解剖 + 由此导出的方法改进”，而不是又一个新的蒸馏损失。
+
+【技术主线】
+诊断层设计了六到七类受控协议：双预算口径比较（等训练时间 vs 等条件暴露量）、held-out 评估、带随机对照的轨迹干预、时序监督（早/晚步、Beta(5,2) vs Beta(2,5)）、教师来源替换（窄单路线 RL vs 联合 RL vs 冻结教师）、CKA 表征分层分析、以及直接联合 RL 对照。这套设计的价值在于它同时攻击了“方法排序被预算口径污染”和“代理指标不可靠”两个问题。
+
+由此得到的机制结论是：迁移是选择性的；查询次数解释等数据口径下 83.0% 的领先；编辑的最终方向在早期高噪声步就被捕获了 80.2%；生成的晚期求解器步宽达 5.75×，因此偏向低噪声监督；窄单路线 RL 教师能把目标分拉高 28.2% 却让学生 held-out 编辑掉 42.5%。
+
+方法层把这些机制编码成 PrefixOPD 的三件套：（a）非对称时序——生成用低噪声查询、编辑用 step-1 前缀 rollout；（b）前缀 rollout——跳过 81.8% 的编辑前向，同时保留 full...**
+
+<!-- paperflow:800b2ca0c4a18ccf -->
+## WorldCompiler: Learn What the View Shows, Execute How the World Changes
+
+[[Deep Reading - Nov 2026/WorldCompiler-Learn What the View Shows, Execute How the World Changes|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41237v1](https://arxiv.org/pdf/2611.41237v1)
+
+- **一、论证主线
+论文从一个极小的日常场景切入：观察者先路过一盆植物，转向书桌之后被问「之前见过植物吗」。这个提问的关键在于答案所依赖的证据已经离开视野。围绕这一场景，领域内的主流反应是扩大历史可访问性——外置记忆、检索、上下文压缩，把更多过去保留下来。作者不接受这条路径的隐含前提，提出一个反直觉判断：真正限制流式理解的不是「能不能访问过去」，而是「观测如何改变世界状态」这件事没有被显式建模。
+
+论证的第二步是机制解释。同一个观测在状态层面可以是三种完全不同的东西：它可能让某个计数加一、可能确立一条此后长期成立的事实、也可能只是修订一个随时会变的瞬态属性。这三者在状态空间里对应不同的算子（累积、写入并持久化、覆盖并带时效）。而现有系统使用直接答案监督，模型必须在一步之内同时完成「这一帧显示了什么」和「它如何改变状态」两件事。作者把这种隐式耦合命名为 transition entanglement（转移纠缠），并指出后果：监督信号只约束最终响应，不约束新证据所确立的那次更新，因此错误无法归因，状态无法检查，更新无法单独测试。
+
+论证的第三步是提出研究问题：感知更新与时序状态动力学能否被表示为两个可区分、可分别评价的组件？引言明确把这个问句作为 Section 2 的组织线索，并称该节考察 history access、readout interfaces 与持久状态三条线。
+
+二、技术主线
+WorldCompiler 的答案是「编译」隐喻下的两段式：视觉-语言模型只负责 learn what the view shows，输出一条类型化更新（typed update）；编译器负责 execute how the world changes，在显式时序法则（explicit temporal laws）下把该更新施加到持久世界状态（persistent world state）。读出侧通过 readout interface 从状态而非从原始帧取答案。这一设计的三个直接收益在摘要中被点名：状态准确（accurate）、可检查（inspectable）、可测试（testable）...**
+
+<!-- paperflow:f7815521b188784c -->
+## StreamDR: Benchmarking Deep Research on Streaming Video
+
+[[Deep Reading - Nov 2026/StreamDR-Benchmarking Deep Research on Streaming Video|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41405v1](https://arxiv.org/pdf/2611.41405v1)
+
+- **这篇论文的主线可以概括为：把多模态 deep research 从“离线完整视频”推进到“在线视频流”，并用一个基准和一个参考架构回答三个问题——什么时候值得研究、研究什么、什么时候回答或弃答。
+
+一、研究动机。现有多模态深度研究通常假设提问时已经拥有完整视觉输入：图像可以反复看，离线视频可以预先抽帧、建索引、多轮检索。但真实助手面对的是连续流，提问时刻之前可能只有部分证据，之后才出现关键线索。流式设定把“研究”从静态检索变成时间敏感决策：太早研究，证据不足；太晚研究，错过响应窗口；不研究，可能答错；过度研究，增加延迟和误报。论文指出，现有流式视频基准多把答案来源限制在视频内部，或把搜索定义成朴素的一次性查询，未覆盖“流加外部知识”的深度研究，因此提出 StreamDR。
+
+二、任务定义。StreamDR 用“证据与请求的时间关系”划分四类：
+1. Backward Grounding：请求发生在证据之后。模型要回看过去出现过的实体、动作或容易忽略的空间区域，先做时间或空间定位，再用外部搜索补足知识。例如视频里出现一架飞机，提问要求识别机型或注册号；或某个人物出现后，要求查其出道年份。难点是“过去时”的定位与细粒度区域识别。
+2. Forward Triggering：请求发生在证据之前，是一条 standing instruction。模型要在未来目标出现时触发，给出一次或持续性的知识 grounded 响应。例如“当开场模特出现时，报告她的名字和出道年份”。难点是早触发、晚触发、漏触发、重复触发。
+3. Cross-Time Tracking：证据在请求前后累积。模型先看到一个在视目标，但当时线索不足；随着后续帧提供新线索，再研究该目标，或根据流历史研究新目标。难点是增量信念更新、目标重识别和避免过早承诺。
+4. Unanswerable：即使深度研究，线索也不足以回答；模型应报告不可回答。难点是校准与弃答，避免在持续流中产生幻觉答案。
+
+论文报告 522 段视频、1,029 个触发点；每个触发点对应一个需要响应的时间与答案。评分不只看答案对不对，还看响应是否落在真...**
+
 # AI for Education
 
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：AI for Education
-- 方法：agent
-- 论文/报告：3 篇
+- 方法：agent, cross-modal, econ-em
+- 论文/报告：5 篇
 - Inference after coding agents
 - Do LLM Agents Still Need to Be Told How to Self-Improve?
 - CrossEnv: Synthesizing Verifiable Cross-Environment Tasks for Long-Horizon Agent Training
+- The second half of harness design: from agents to Bots
+- Youtu-VL 2.0: Unlocking Native Multimodal Intelligence with Modality-Aware Capacity, Routing, and Memory
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -1390,3 +1658,32 @@ FastFrames 基于 Wan 2.1，采用单 latent frame per AR step 的分解 p(z1:N)
 - **一、论证主线。论文的出发点是一个观察而非一个新模型：长程 agent 的训练数据瓶颈在环境，而可执行合成环境提供可规模化任务与可验证反馈，是目前最可行的折中。但现有合成方法几乎都在「单环境内」生成任务——一套工具、一个数据库、一组局部约束，每个环境自我验证即可闭环（Figure 1(a) 的三个独立 verified 徽标）。作者认为这漏掉了真实世界最关键的结构：跨服务信息依赖，即一个服务的动作参数由另一个服务的返回结果决定（酒店地址决定餐厅搜索中心，航班到达时间决定晚餐时间下界）。因此论文的目标不是「造更多任务」，而是「造出带跨服务依赖、且仍然可执行可验证的任务」。
 二、技术主线。难点被明确诊断为跨环境数据一致性：环境 A 生成的实体与时间必须被环境 B 的数据库与工具 schema 共同承认，否则任务要么无解（假负例），要么局部通过但整体未被检验（假正例）。CrossEnv 的解法分三步：(1) 建实体–工具图，节点是实体与工具，边刻画工具对实体字段的读写以及实体间关系（酒店位于城市、餐厅 near 地址），用它在图上识别环境间的「接口点」；(2) 据此实例化被模板化的连接模式，Figure 1(b) 明确给出两类——Location reuse 与 Timing constraint；(3) 做任务特定数据对齐，为涉及的环境生成或筛选满足共享约束的数据，把「一致性」从生成时的偶然变成构造时的必然。验证侧对应地升级为 joint verification：在 episode 终态上同时判定距离 ≤ 1 km、晚餐 ≥ 到达 + 90 min、存在素食选项，而不是各环境各自打勾。这一「合成 + 联合验证」的配对是全文的技术核心。
 三、训练主线。作者进一步提出 CrossEnv-Curriculum，把难度拆成两条量化轴（环境数、业务域数）加一条定性轴（用户交互），形成四阶段：单环境工具使用 → 跨更多环境协同 → 跨更多业务域 → 引入用户交互。其意图可合理推断为缓解跨环境任务的稀疏奖励与冷启动：先让模型学会基本工具使用，再逐步加长依赖链，最后叠加用户输入的不确定性。...**
+
+<!-- paperflow:a0263bcca1b37b9b -->
+## The second half of harness design: from agents to Bots
+
+[[Deep Reading - Nov 2026/The second half of harness design-from agents to Bots|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.41723v1](https://arxiv.org/pdf/2611.41723v1)
+
+- **本文是一篇 Perspective（观点/展望）文章，题为《harness 设计的后半场：从 agent 到 Bot》，作者为 Zehua Zeng、Mengchen Wang、Yuesong Chérie Ding、Yingcheng Wu，发布形式为 arXiv 预印本（2611.41723v1），正文标注 cs.AI 分类。以下按论证主线、概念主线、影响分析与治理主线、“实验”主线（可检验命题与场景推演）四部分完整复述。
+
+一、论证主线：从“把任务做完”到“围绕谁组织工作”
+论文开篇给出一个技术事实：AI 正从生成答案走向自主执行任务，Claude Code 一类 agent 系统能够收集上下文、调用工具、并根据执行结果调整下一步动作；支撑这一能力的是 harness——一个围绕模型组织上下文、工具调用、执行反馈与任务进度的软件环境。harness 让 AI 承担越来越复杂的工作，但作者指出，它的组织单元仍然是“被委派的任务”。由此提出本文的核心设问：当 AI 已经能够长期参与工作时，我们是否还应当时刻以“一个任务接一个任务”的方式来组织它？
+接着作者给出经验观察：Grok Bot、ChatGPT Dots、DS-Bot 等产品已经开始探索另一种形态——把跨会话记忆、持续运行与主动协作整合进同一个可反复交互的 AI 个体。本文将这种产品形态命名为 Bot（首字母大写以区别于泛称 bot），其内核不是某种任务执行器，而是“可跨任务持续的参与者”。由此形成全文的基本对立：agent 是围绕特定任务组织的，Bot 是围绕持续参与者组织的。
+
+二、概念主线：三条对照与五条条件
+作者用一组对照把两者区分开。第一是驱动方式：今天的 agent 由人通过对话驱动，每一轮都始于人带来的任务；Bot 则可以由一串本身不携带目的的推送消息流驱动，由它自己判断是否行动、如何行动。第二是管理单元：agent 的管理单元是一个任务，Bot 则没有外部指定的管理单元——它“把自己投入工作”（片段写作 none; it puts itself to work）。第三是记忆：agent 的记忆是...**
+
+<!-- paperflow:b1babfbe11f27ae2 -->
+## Youtu-VL 2.0: Unlocking Native Multimodal Intelligence with Modality-Aware Capacity, Routing, and Memory
+
+[[Deep Reading - Nov 2026/Youtu-VL 2.0-Unlocking Native Multimodal Intelligence with Modality-Aware Capacity, Routing, and|Deep Reading]]
+
+[https://arxiv.org/pdf/2611.40926v1](https://arxiv.org/pdf/2611.40926v1)
+
+- **Youtu-VL 2.0 是一篇以架构与训练系统为核心的超大规模多模态基座论文。它的出发点不是单一 benchmark 的提升，而是多模态大模型的一个结构性矛盾：文本和视觉需要在共享空间里早期融合，才能做好 grounding 和跨模态推理；但两种模态的局部结构、token 统计、空间布局和优化动态差异很大，完全共享计算路径会让参数竞争，完全分离又会损失复用与交互。高分辨率视觉输入还让序列变长，进一步放大 attention 与 KV cache 的成本。论文认为，MoE、MLA、KDA、稀疏 attention 等既有机制分别解决了容量、缓存、递归状态和稀疏读取的一部分问题，但没有自动回答“模态特异性容量、路由和记忆如何在一个解码器里共存”。
+
+模型层面，Youtu-VL2.0-32B-A4B-Base 采用 32B 总参数、4B 激活参数的 MoE 设计。视觉特征来自 Qwen3-VL ViT，进入共享自回归解码器；解码器以 3:1 比例交错 KDA 与门控 DSA。KDA 用固定大小递归状态压缩历史，DSA 用稀疏 attended、latent-compressed KV cache 做按需检索；四条 Gated Residual 流跨深度调节信息。这个设计的核心权衡是：递归状态便宜但有损，稀疏 attention 精确但昂贵，两者交错可以在长上下文下取得更细粒度的成本-精度折中。
+
+模态机制是论文最有辨识度的部分。每个 token 带一个模态标签，标签协调三套机制：MMoE 把 always-active shared experts 按模态分区，同时保留公共 routed pool，让文本和视觉既有专属共享容量，又能通过公共专家融合；modality-aware Quantile Balancing 为文本和视觉维护独立 bias 状态，按分位数调节 routed capacity，不引入辅助 load-balancing loss；text-selective Engram 提供词法 N-gram 记忆，只在文本位置加 lookup residual，视觉...**
