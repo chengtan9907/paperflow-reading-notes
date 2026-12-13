@@ -20,3 +20,5 @@
 [[Daily Note - Oct 2026]]
 # Daily Note - Nov 2026
 [[Daily Note - Nov 2026]]
+# Daily Note - Dec 2026
+[[Daily Note - Dec 2026]]
