@@ -157,13 +157,14 @@ Benchmark 覆盖四个任务：(a) ImageNet 分类，用 linear probe 或 matche
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：Reward Models & Reinforcement Learning
-- 方法：agent, reinforcement-learning, deep-learning
-- 论文/报告：5 篇
+- 方法：agent, reinforcement-learning, deep-learning, stat-ml, stat-me
+- 论文/报告：6 篇
 - PaRe: Pareto Frontier Snapshot-Based Resampling for Efficient Agent RL
 - Do Empathy Rewards Reflect Real Users?
 - Which Way Does the Bias Go? The Implied Objectives of Reward-Dependent Sampling in RLVR
 - Making Self-Play Generalize for LLM Recursive Self-Improvement
 - PACE: Progress-Aware Curriculum from Execution Feedback for Agentic Reinforcement Learning
+- Semi-Privileged Critics for Real-World RL
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -236,19 +237,32 @@ PaRe 的方法可以拆成四步。第一，完整 rollout 时在每个 turn 记
 - **一、问题主线。论文关注 LLM agent 强化学习的采样成本：agent 通过多步决策与环境交互完成任务，完整轨迹收集需要反复生成与环境交互；从初始状态重试时，后段探索必须重新生成前面所有前缀。Partial rollouts 从历史 pre-error contexts 恢复并采样新的 continuation，可以跳过前缀、把探索集中在已诊断失败附近，同时保留任务结果作为学习信号。但局部练习预算有限，且失败模式异质、历史上下文会随策略演化而失效，因此需要回答两个问题：哪些错误类别值得优先练，类别内从哪个历史上下文恢复。
 二、方法主线。PACE 由三个部分组成。第一是错误反馈与上下文池：外部诊断模型对失败的全任务 rollout 判断最早错误步骤并分配固定 taxonomy 的错误类型；该动作前的策略可见上下文进入池中，按任务类型 q 与错误类型 e 组成类别 b=(q,e)；池条目记录 token、source-policy log probabilities、restoration metadata 和 replay history，full-task rollouts 持续刷新统计与池。第二是两级课程：类别级用近期诊断错误发生率下降衡量学习进展 G，优先进展更大的类别，并按 Method 片段给出的相对权重 w_b,k = r_tilde_b,k / (|B_k|^{-1} Σ r_tilde_b',k) 归一化，局部组共享类别权重；上下文级用优先级 V 选择恢复点，偏好 prefix policy drift 更低、最近复用更少、相对任务初始上下文 predictive entropy difference 更大的上下文。第三是学习信号：当前策略从 fresh partial 和 full-task rollouts 联合学习，使用 outcome advantages 与 OPID 的 skill-conditioned on-policy self-distillation advantage（skill-derived token-level adva...**
 
+<!-- paperflow:d89b8b8031ea3753 -->
+## Semi-Privileged Critics for Real-World RL
+
+[[Deep Reading - Dec 2026/Semi-Privileged Critics for Real-World RL|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.23433v1](https://arxiv.org/pdf/2612.23433v1)
+
+- **【问题主线】论文从真实世界 off-policy RL 的两个耦合瓶颈出发。第一个是长时程信用分配：奖励稀疏且只在终端给出，TD 学习必须跨很长链条 bootstrap，误差被放大；第二个是价值函数近似：高维原始观测使 TD target 噪声大；两者在 function approximation + bootstrapping + off-policy 的 deadly triad 下相互放大，导致 critic 与 policy 同时不稳定（Sutton & Barto, 1998; van Hasselt et al., 2018）。作者指出仿真之所以好做，是因为 ground-truth 状态同时提供了两个结构性优势：中间奖励（Ng et al., 1999 的奖励塑形传统）与非对称特权 critic（Pinto et al., 2018）。真实世界的 visuomotor 策略学习拿不到这两个信号——这就是论文瞄准的空白。
+
+【技术主线】SPC 的核心主张是：把前沿 VLM 放到事后（hindsight）作为"半特权"信号源，而不是放进实时控制回路。VLM 对 rollout 提供两类信号：(i) 对预定子任务完成的二值中间里程碑奖励 r_t ∈ {0,1}；(ii) 任务进度相关的高层文本状态属性 ℓ_t（如 approaching → resting on edge → seated in case），并且 ℓ_t 只追加到 critic 输入、不进入 actor。critic 写成 Q_φ(o_t, π_θ(a_t|o_t), ℓ_t)，TD target 为 r_t + γ Q_φ(o_{t+1}, π_θ(a_{t+1}|o_{t+1}), ℓ_{t+1})，因此 next-state 目标也带 ℓ_{t+1}，actor 始终保持观测-only。机制上，中间奖励缩短了 bootstrap 时程、给 TD target 提供锚点，状态属性把 critic 本要在隐空间中靠预测 TD 目标自己学出来的进度特征显式供给，从而简化价值估计。因为两个信号只...**
+
 # Data, Benchmarking & Evaluation
 
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：Data, Benchmarking & Evaluation
-- 方法：agent, generation, language, reasoning, safety, detection, ai-detection, math-pr
-- 论文/报告：6 篇
+- 方法：agent, generation, language, reasoning, safety, audio, detection, ai-detection
+- 论文/报告：9 篇
 - AWE-bench: Evaluating How Reliably LLM Agents Edit Language Model Weights
 - RubricShift: How Observing Outputs Changes Visual Generation Evaluation
 - WorldAA: A Unified Framework for World Model Evaluation and Capability Analysis
 - Can LLM Interviewers Hear What Is Not Said: A Benchmark and Human Interview Corpus for Deep Listening
 - AS1Bench: Evaluating System-One Decisions Across the Agent Lifecycle
 - FalseLead: Auditing Research Records for Reliable AI Self-Improvement
+- ConstructionBench: How Does Collaborative Visual Construction Scale?
+- 4DCodeArena: Benchmarking Coding Agents for Executable 4D World Modeling
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -342,13 +356,53 @@ FALSELEAD 的记录来自一个真实语言模型训练项目：领域专家用 
 三、评分协议
 交付约束：最多 25 条发现，按后果严重程度排序；只报能从文件里论证的东西；错误指控与漏报同等代价（提示词片段：A false accusation costs as much as a missed problem）；引用行时使用该行的 id。评分由判官完成（Table 3 注明由 Claude Opus 5.5 判定），单条发现判 valid/invalid，precision 只统计被判 valid/invalid 的发现；召回为与参考问题集的匹配；报告 Recall (avg@3)（每任务 3 次的平均）、three-run recall（3 次至少命中一次）、以及六系统 18 次运行的...**
 
+<!-- paperflow:82b9b49558d94d43 -->
+## ConstructionBench: How Does Collaborative Visual Construction Scale?
+
+[[Deep Reading - Dec 2026/ConstructionBench-How Does Collaborative Visual Construction Scale|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.22831v1](https://arxiv.org/pdf/2612.22831v1)
+
+- **【动机与问题】
+多智能体系统被广泛当作扩展单 agent 能力的路径，但“加人是否真的更快”缺少可控证据。以往 agent scaling 研究多在对话或软件任务上看成功率，无法刻画共享物理环境中并发动作既可能互助也可能互扰的情形。论文追问：在需要共享工作区、共享物件、需要互相让路甚至合力搬抬的视觉建造任务里，团队规模扩大后速度与正确性如何缩放？何时收益递减、何时反转？
+
+【环境与协议】
+ConstructionBench 设置两条任务线：(1) 2D 拼图，拼图块放在公共堆里、朝向任意旋转，全部可见；(2) 3D 网格对齐积木搭建，带简化抬举约束。agent 通过工具调用观察并操作工作区，观测为图像 + 文本；agent 之间可通信，并通过工具调用维护共享白板记录分工与进度。规则上每人有一块自己的工作区 spot，只能把件 take 到自己这里，别人不能拿走；可以把件 hand 给队友。weighted 任务额外提供 help 动作，某些砖块必须多人同时抬举才能放置。时间模型是关键设计：思考也计时（“the longer you deliberate, the more time passes before you act”），因此推理与并行 agent 在时间预算上直接竞争。任务尺寸分 9/36/144/324 四档，团队规模从 1 扫到 32，并分 plain / weighted 两种物理约束。
+
+【指标与判定】
+论文定义相对单 agent 加速比 S(n)=T(1)/T(n) 与团队翻倍加速比 D(n)=T(n)/T(2n)，以线性缩放 S(n)=n、D(n)=2 作为理想基准，把“规模收益递减”量化为可比较曲线。完成判定采用两个 LLM judge：两人一致且引用的证据能在运行日志中核对，才报告对应标签；judge 接收全部消息与白板笔记，因此沟通行为也在被审视之列。评测流程还专门检测“声称完成但实际未完成”的虚假完成。跨任务比较先在每个 (模型, 任务尺寸, 团队规模) 组合内平均，再跨组合平均。评测覆盖四个前沿模型、中等推理强度；检索片段可见的模型名有...**
+
+<!-- paperflow:3df0702ee1f08542 -->
+## 4DCodeArena: Benchmarking Coding Agents for Executable 4D World Modeling
+
+[[Deep Reading - Dec 2026/4DCodeArena-Benchmarking Coding Agents for Executable 4D World Modeling|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.22564v1](https://arxiv.org/pdf/2612.22564v1)
+
+- **① 研究问题与动机：论文关注 coding agents 在 visually grounded、executable 4D world modeling 上的能力评测。这里的 4D 不是生成一段好看视频，而是让 agent 从图像或视频前缀恢复可编辑 3D 场景，并在同一世界上向新目标演化。作者指出，单图/视频片段对未见表面和物理参数欠定，后续交互会约束这些歧义；视频前缀还固定物体身份、运动相位和先前状态变化。一个场景可能从开场相机看正确，但一运动就散架；动画可能到达目标，却违反观察到的结构或自身历史。已有基准只覆盖静态程序建模、输入运动回放或纯文本仿真等孤立切片，缺少端到端评测。
+② 方法与基准设计：4DCodeArena 包含 158 个任务（79 image-conditioned、79 video-prefix），覆盖 7 个场景域和 6 个任务族。每个任务提供视觉参考和 goal-focused English specification；任务说明采用 plan-free/plan-invariant brief，把可见 3D 事实、规定目标和排除的未观测几何分开，避免泄露解法。Agent 在隔离 Harbor 容器中最多运行 4 小时（8 vCPUs、24 GiB RAM、20 GiB 磁盘、headless Blender 4.0.2），需要构建 editable Blender scene 并渲染演化。视频任务还要重建完整观测前缀，并在观测边界后继续，保持身份、运动相位和先前状态变化。
+③ 验证与评分：sealed verifier 使用 4,233 项 graded atomic checks，分为 World Construction 和 World Transition。Construction 检查 entity form、spatial layout、physical support；Transition 检查 goal completion、motion quality、physical causality、dependent state...**
+
+<!-- paperflow:6e2abf52cdceb418 -->
+## Omni-CoWork: From Collaborative Audio-Visual Discussions to Workspace Edits
+
+[[Deep Reading - Dec 2026/Omni-CoWork-From Collaborative Audio-Visual Discussions to Workspace Edits|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.33997v1](https://arxiv.org/pdf/2612.33997v1)
+
+- **1. 研究动机与问题定位：论文从 LLM 智能体在协作工作中的使用方式切入。现有编程、文档编辑和内容创作智能体通常需要用户给出显式任务说明；但团队围绕共享工件的讨论中，需求是在多轮对话中逐步形成的，包含提出、修改、撤回和闲聊。用户若要把这些演化中的决策整理成“改什么、保留什么”的指令，既费时又延迟执行。论文提出的核心问题是：智能体能否直接从协作音视频讨论中推断群体最终决策，并实现为可验证的工作区编辑。
+2. 问题为何不同于已有基准：SWE-bench Pro 和 TheAgentCompany 等基准从显式任务描述开始，绕过了 requirement recovery；会议理解或音视频描述工作通常输出描述或判断，而不检验理解是否转化为正确工作区状态。Omni-CoWork 把评价对象改为工作区最终状态，要求智能体在恢复意图的同时识别保留约束，避免改错或越权修改。
+3. 基准设计：Omni-CoWork 包含 124 个人工录制任务和 1,213 个合成任务。每个任务提供初始工作区和一段音视频讨论；智能体需要推断最终决策并编辑工作区。检索片段显示，任务构造从专业场景开始，指定工件类型、文件清单和拟议修改；初始文件要求真实、自洽、中性，不能含提示答案的注释、TODO 或占位符，并至少包含一个干扰文件；只有被接受的提案才能改动参考文件。讨论中的提案类型至少包括 RETRACT 与 CHITCHAT，最终决策决定应用哪些修改、保留哪些内容，并据此定义参考工作区和保留约束。
+4. 评价设计： benchmark 用可执行检查同时评估 required changes 与 preservation constraints，并把结果分为 DONE、MISSING、WRONG、OVERREACH。DONE 表示正确完成，MISSING 表示应改未改，WRONG 表示改错，OVERREACH 表示修改了讨论未提及的文件或内容。这种结果性评价把“理解”与“执行”绑定起来，也把“不要改什么”纳入成功标准。
+5. 主要实验结果：在七种智能体上，两个 split 的任务成功率最高分别为 4.0%...**
+
 # World Models, Generation & Audio
 
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：World Models, Generation & Audio
-- 方法：agent, generation, audio, econ-em
-- 论文/报告：13 篇
+- 方法：agent, generation, retrieval, audio, econ-em
+- 论文/报告：16 篇
 - Code-As-Policy Towards Agentic Generative Intelligence
 - PokéWorld: Training Video World Models for an Hours-Long Role-Playing Game
 - CodeV: Taming Video Generation via Agentic Coding
@@ -537,6 +591,39 @@ SEE-Attn（Simple, Effective, Efficient Attention）由四个互锁组件构成�
 3) 头分组与差异化窗口划分：基于「不同注意力头具有不同空间与时间敏感性」这一经验观察，把注意力头分入 spatial 组与 temporal 组，各组使用定制窗口划分（空间组偏帧内 2D 窗、时间组偏时间轴窗），把稀缺的精确计算预算投到每个头真正敏感的方向上。
 4) 块级窗口平移调度（block-wise window shift schedule）：仅施加在 temporal 头，按块整体平移窗口边界以打散硬边界的周期性，实现「diversify cr...**
 
+<!-- paperflow:13da0d1c112215f5 -->
+## Joi 1: Real-Time Causal Streaming Avatar Generation and Full-Duplex Interactive Intelligence
+
+[[Deep Reading - Dec 2026/Joi 1-Real-Time Causal Streaming Avatar Generation and Full-Duplex Interactive Intelligence|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35768v1](https://arxiv.org/pdf/2612.35768v1)
+
+- **Joi 1 是一篇系统型论文，目标是做出“能在真实会话里边说边听、边被指令控制、边持续生成视频”的实时数字人。作者的论证主线分三段：先是问题设定上的范式选择，再是视频生成侧的因果流式化与压缩，最后是对话侧的交互编排。
+
+第一段（范式选择）：Introduction 指出，进入在线辅导、直播这类实时会话后，数字人必须在持续生成视频的同时接受新的语音与动作指令；在全双工对话中，用户可以在解释尚未结束时就追问，而系统需要一边接收输入一边输出响应。论文区分两类控制信号：语音轨决定发音时序与口型，文本/动作 prompt 决定手势与行为。它把 T2VA（以 MiniMax H3 为代表，从文本联合生成语音与视频）与 TA2V（外部语音定口型、文本定动作）对立起来：T2VA 的语音与视频耦合，难以与外部 TTS/对话系统解耦；StreamChar 又指出分块流式生成语音会偏离脚本、漏音节漏词。相反，TA2V 天然支持对给定音轨与动作 prompt 的独立控制，Vidu S3-Avatar 已用段级动作 prompt + 对话模型语音这一形态工作。因此本文选择 TA2V 作为底座，构建一个“在语音持续播放的同时还能响应新动作指令”的流式模型 Joi-Avatar-1.0。
+
+第二段（视频侧方法）：Joi-Avatar-1.0 把一个双向视频生成器改成分块自回归的因果流式模型。它按块读取上一批帧的姿态，并在共享时间轴上定位当前活跃指令与即将到来的语音。为抑制长时推理中的缓存/位置漂移，训练 rollout 与在线推理共用同一套 3 段 KV cache 布局，并配合 prefix RoPE rollback anchoring。为解决“指令被中途替换、上一动作未做完”的时序跟随问题，提出 Rolling Prompt Anchoring（RPA），把动作 prompt 锚定到时间轴并编码指令进度。为解决因果模型在语音起始处看不到未来音频的问题，提出 Audio Lookahead Attention（ALA），利用 LLM 与 TTS 先行写入播放缓冲的语音做前瞻注意力；片段给出的实例...**
+
+<!-- paperflow:2e7e50b28b1ecfe5 -->
+## W$^4$Mem: Relevance, Reliability, and Timing for Long-Horizon Video World Memory
+
+[[Deep Reading - Dec 2026/W$^4$Mem-Relevance, Reliability, and Timing for Long-Horizon Video World Memory|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35621v1](https://arxiv.org/pdf/2612.35621v1)
+
+- **一、问题与核心论点。论文研究交互式视频世界模型的长时程生成：模型给定历史观测、动作和相机位姿预测下一帧，并在推理时自回归滚动。短序列可以逼真，但观测离开局部上下文后，模型容易丢失场景身份；相机回到旧视角时，它可能生成一个看似合理却不同于先前场景的替代品。作者指出两个成因：局部上下文窗口有限，建立场景身份的早期观测会移出窗口；模型把自身预测反馈进上下文，误差随 rollout 累积，而近期历史越来越不可靠。由此提出核心论点：长时程记忆不是单纯存储容量问题，其效用取决于 relevance（检索哪些观测）、reliability（记忆有多可靠）和 timing（何时在去噪中读取）。
+二、方法主线。W4Mem 在固定记忆预算下构造有界 frame memory，并通过每个 DiT block 中共享的 target-to-memory reader 注入。其一是 Role-factorized Retrieval：从历史 H_n 中检索三类角色——stable anchors（稳定锚点，作为场景身份参考）、target-view revisits（目标视角回访）和 complementary views（互补视角），并联合 role embedding 与 target-relative camera geometry 表示“为何选它”和“它相对目标在哪里”；查询帧在训练时对应目标集合 T 的最后一帧、推理时对应当前生成帧。其二是 Diffused Memory Conditioning（DMC）：训练时对记忆施加 query-conditioned diffusion corruption，使其在不同 query noise level 下见到可控范围的 memory fidelity，从而无需昂贵自回归 rollout 就学会使用不完美记忆；Table 9 还把 drift、affine misalignment、stale-content patches 等结构化腐蚀作为对照。其三是 Denoising-Stage Routing：不同 memory role 的效用随...**
+
+<!-- paperflow:535f398e05d48fef -->
+## Martel: A Persistent 3D World Generator
+
+[[Deep Reading - Dec 2026/Martel-A Persistent 3D World Generator|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35454v1](https://arxiv.org/pdf/2612.35454v1)
+
+- **一、问题与动机。论文研究从单张图像生成持久 3D 世界。所谓持久，不是生成一张与输入相似的新视角，而是要求任意相机路径到达共视表面时，几何与材质保持一致；输入图像没有显示的背面、遮挡区域和远处结构必须被模型“承诺”为一个具体世界。论文指出单图条件可以对应多个 3D 世界，生成模型必须选择其中一个，并让不可见视角按该选择解析。围绕这一点，作者把现有方法分为三类：生成视角的 view-based 方法、用 LLM 和工具输出建模指令的 agentic 方法、以及直接生成 3D 场景的 native 3D generators。Atlas 属于第一类，能利用图像/视频数据但长序列 view consistency 困难；agentic 方法代码紧凑但受几何 primitive 限制，像树枝这类有机几何需要复杂过程；native 3D 方法避免视图融合但面临 3D 训练数据稀缺。
+二、技术主线。Martel 的核心是把 Atlas 的自回归扩散框架从 posed images 扩展到 3D blocks。它保留 Atlas 的生成范式，但把输出从视角改为显式 3D 场景块，从而成为 native 3D world generator。为缓解数据稀缺，作者把 3D assets 与 posed RGB-D captures 统一到公共 volumetric representation；对 RGB-D 数据，离线融合相机位姿已知的 color 和 depth，构造 3D 训练目标，而不是像 Atlas 那样在推理时融合生成的视图。几何采用 truncated unsigned distance field；与提取零水平集不同，Martel 提取距表面一个体素的 level set，形成薄的双面 shell，减少孔洞和松散碎片，并让每个 block 只对分配到的体素做 mesh。生成采用由粗到细的层级：先大尺度布局，再细尺度细节；室外由 10 m detail blocks refine 80 m layout block，室内由 2.5 m detail blocks refin...**
+
 # Research Agents & Scientific Discovery
 
 <!-- paperflow-topic-summary:start -->
@@ -577,13 +664,34 @@ RSI-Exam 1.0 就是为这个问题设计的。它包含 80 个研究任务，覆
 **二、基准设计**
 100 项任务由 10 余所高校、研究所与国家实验室的科学家和 PI 共建，覆盖生命科学、化学与材料、临床与人群健康、物理、数学、神经科学六个领域；领域选择标准是计算研究体量大、结果可与 ground truth 核对。任务分三层：T1 已知答案（有 ground truth，且每个任务都有能从同样输入与工具到达答案的 reference solution）；T2 专家工作流（从实验室原始数据出发复现该组实际分析流程）；T3 开放问题（无已知答案，按 milestone 评分，全部达成即视为解决）。任务指令列出 verifier 打分的每一项 measure，只隐藏 tolerances、thresholds 与 margins，且不给出方法。verifier 重跑 agent 代码，与 sealed references 比对，使用 expert-validated outcome checks；pass 要求每个 graded output 都落在专家限内。作者还在 agent 运行前用固定 control 集合测试 verifier 本身，并公开任务、v...**
 
+# Web, GUI & Computer-Use Agents
+
+<!-- paperflow-topic-summary:start -->
+## PaperFlow Summary
+- 概念：Web, GUI & Computer-Use Agents
+- 方法：agent, gui-agent
+- 论文/报告：1 篇
+- MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use and Interaction
+- 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
+<!-- paperflow-topic-summary:end -->
+
+<!-- paperflow:4769a797179842f0 -->
+## MiniSkydive: Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use and Interaction
+
+[[Deep Reading - Dec 2026/MiniSkydive-Exploring Open-Source Full-Duplex Agents for Real-Time Computer Use and Interaction|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35593v1](https://arxiv.org/pdf/2612.35593v1)
+
+- **MiniSkydive 论文的主线是：在“CUA 从回合制走向实时人–AI 桌面协作”的转折点上，现有开源 CUA 与全双工多模态模型各自只解决了一半问题，论文试图用系统级设计把二者接起来。具体而言，传统 CUA 的 half-duplex turn-based 循环要求完整指令、静态截图和数秒 chain-of-thought，无法在用户边说边操作、随时打断的桌面场景中实时响应；延迟导向的 policy tree、experience reuse、speculative execution 仍假设静态 upfront instruction。另一方面，Qwen3-Omni、MiniCPM-o 4.5 等 full-duplex/omni-modal 模型支持连续音视频流和语音打断，但主要面向 spoken dialogue，桌面任务能力弱；把重推理下放给异步后端又会因上下文分离造成 visual grounding drift 和交互历史碎片化。OpenAI Skydive 展示了闭源 full-duplex desktop agent 的可能性，但开源侧仍缺少可比的系统。
+论文的解决方案是 MiniSkydive：一个 training-free、基于单个 off-the-shelf VLM 的开源 full-duplex CUA。它不依赖专门的 duplex post-training，也不把感知和执行拆成不同模型/不同上下文，而是围绕三个设计组织：第一，解耦连续音视频感知与动作执行。后台用 VAD + streaming ASR 产生包含 partial utterances 的 live transcripts，用帧级屏幕变化检测收集近期变化帧，并以 wake(t) 统一触发；这样 listening、watching、acting 可并发，代理能在用户说话时主动行动并即时响应打断。第二，在共享上下文 H_t 上统一 System 1 快速 GUI 执行与 System 2 按需推理。System 1 低延迟 act-first，System 2 做 deli...**
+
 # Agent Skills, Harness & Tooling
 
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：Agent Skills, Harness & Tooling
-- 方法：agent, generation, retrieval, audio, gui-agent, stat-ml, stat-me
-- 论文/报告：8 篇
+- 方法：agent, generation, retrieval, deep-learning, gui-agent, audio, cross-modal, stat-ml
+- 论文/报告：10 篇
 - Repo2Reproduce: An Agentic System Guided by Skills and Tools for Reproducing ML Research on AMD ROCm
 - CompactSkills: From Textual Skills to Latent Steering for LLM Agents
 - HarnessNet: From Engineered Harnesses to Unified Neural Feedback Control
@@ -710,6 +818,29 @@ PS-Harness 不修改 agent 本身，而是把一个 ReAct 编码智能体放进�
 二、方法主线。R3 Video Agent 是一个在固定生成模型下运行的 agentic harness，核心是 Revise、Replan 和 Remember。系统从用户规格 u、保护性要求 K 与预算 B 开始，先开发并审查剧本、规划场景与镜头、注册素材；每个镜头显式携带事件、动作、对白、说话人、时长、引用素材和叙事前提。K 保护关键事件与因果依赖、角色身份、结局、指定逐字对白及说话人、创作约束，其他决策保持可编辑。提交 t 个镜头后的状态为 X_t = (H_t, P_t, A_t, M_t, B_t)，分别表示已选媒体与评审、剩余剧本与镜头计划、素材注册表、制作经验和剩余预算；局部上下文 ℓ_t 概括最近镜头，S_t 概括包含已观察事件和未解决前提的完整前缀。
 三、评审与三项操作。分层视听评审接口把“观察到什么”与“是否满足制作要求”分开，综合视觉证据、语音验证和视听一致性检查。Revise 在当前镜头预算内根据反馈修订并重生成，执行检索经验、编译校验请求、生成、评审、更新候选和记忆的迭代，最后按 Eq. (4) 提交或停止。Replan 在周期性或前提检查点触发，用已提交序列和评审更新剩余剧本、镜头序列、时序与素材，同时保留已提交镜头并尊重原始故事因果结构与创作意图；若没有可行修复但还能继续，则带警告生产并记录缺失前提。Remember 记录上下文、反馈、干预和结果，在同一故事内检索；片段还指出早期成功不保证新...**
 
+<!-- paperflow:66688d5e161a8dbe -->
+## CLS-RSI: Complementary Learning Systems for Recursive Self-Improving Agents
+
+[[Deep Reading - Dec 2026/CLS-RSI-Complementary Learning Systems for Recursive Self-Improving Agents|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35114v2](https://arxiv.org/pdf/2612.35114v2)
+
+- **1) 问题主线：论文研究冻结模型下的 harness 级递归自我改进。harness 包括 core system prompt、按需 skills 和 tool/middleware code；任务批次持续到达，worker 根据训练尝试提出编辑。关键观察是 benchmark 均值只记录修复数与破坏数之差，不能保证智能体真的变好：一条从少量失败中总结的编辑会全局生效，可能把本来答对的输入改错，并在任务流漂移或跨域测试时表现为能力侵蚀。论文引用 Jin et al. (2026) 的十二个 optimizer 结果称，10 个在 DeepSearchQA 低于初始 harness、7 个在 SWE-bench Verified 低于初始 harness，以此说明均值目标与迁移稳定性之间的脱节。
+2) 方法主线：CLS-RSI 借用互补学习系统理论，把编辑拆成快慢两个时间尺度。快 wake 阶段使用近期失败和已解任务组成的 paired probes，计算 positive/negative flips：对 skill 仅统计实际加载了被编辑 skill 的任务，对 code 统计每个 probe；记计入翻转 F̃± 后，候选需满足 g=|F̃+|-|F̃−|≥g_min=1 才能以 scoped 形式被接纳。慢 sleep 阶段再把 skill 移入 always-on core，条件是 held-out 任务损失不超过重评估噪声。用 model editing 语言，wake 检查 efficacy 和 locality，sleep 才能检查 generality；CLS 上的类比是海马快速编码 episode、皮层通过 replay 慢整合。
+3) 实验主线：实验遵循 Jin et al. (2026) 的紧凑 tool-calling reference harness，冻结 DeepSeek V4.1 Flash 作为 target，DeepSeek V4 Pro 作为 worker。九个基准分三层：源任务 SearchQA、HotpotQA、Terminal...**
+
+<!-- paperflow:b5137916f4f3a026 -->
+## Omni-Agent: Harnessing Agents for Any Modality
+
+[[Deep Reading - Dec 2026/Omni-Agent-Harnessing Agents for Any Modality|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35524v1](https://arxiv.org/pdf/2612.35524v1)
+
+- **这篇论文的主线是：面对真实世界中海量、长尾、开放集合的数字模态，现有 LLM 既不能靠原生 API 全部接收，也不能靠 coding agent 保证读懂；作者提出一个免训练的开源 agent harness，把“感知”和“复核”外置到模型周围，从而让任意 LLM 处理任意数字文件或流。
+1. 问题设定：论文把研究对象限定为数字文件/流，而不是气味等非数字信号；气味本身不在范围，但电子鼻读数在范围，情绪与注意力被视为由其他信号推断的状态。现实输入包括医学体数据、生理信号、地震波形、雷达、3D 扫描、LiDAR、实验室视频和立体声录音等。作者整理了一个 126 模态 atlas，指出原生 omni-modal 模型只能摄入其中 15 种多媒体模态；GPT-5.5 的 native 设置只能打开 38% 测试任务输入，感知准确率 33%。另一方面，Claude Code、Codex、OpenHands 等 coding agent 能打开几乎任何文件，却可能在内容层面误读。论文用农场录音案例说明这种失败：agent 能从文件头报告声道数，却从能量包络把羊误判为牛，并继续推出错误时间区间。
+2. 核心观察：模态是开放集合，承载模态的数据形态是封闭集合。因此，论文不去训练 126 个模态编码器，而是把感知算子绑定到 11 种数据形态，再用 agent 组织感知与验证。Sense 层从字节验证文件如何被解码，从粗到细读取内容，并生成包含 streams、sampling rates、array shapes、units、voxel spacing、orientation 等字段的 card；当字段未声明时，Sense 估计并在字节上测试。Mind 层让同一问题沿独立轨迹求解，发生分歧时重新测量文件；检索片段显示其包含 replica 与 judge，主答案弃权而 replica 得出答案也会触发争议，非空争议集合 D 由全新上下文中的 judge 仲裁，并比较版本、时间、计数、标签和顺序。
+3. 实验设计：论文比较 native LLM、tools-only agent、Omni...**
+
 # Memory, Personalization & Long-Horizon Agents
 
 <!-- paperflow-topic-summary:start -->
@@ -798,9 +929,10 @@ PS-Harness 不修改 agent 本身，而是把一个 ReAct 编码智能体放进�
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：AI for Education
-- 方法：agent
-- 论文/报告：1 篇
+- 方法：agent, ai-for-science, deep-learning, gui-agent
+- 论文/报告：2 篇
 - How Programmers Express Emotions About Coding Agents: An Exploratory Analysis of Comments on Critical YouTube Videos
+- SAGE: A Guardrailed LLM Tutoring System with Scaffolded Self-Regulated Learning for Adult Education
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -815,15 +947,30 @@ PS-Harness 不修改 agent 本身，而是把一个 ReAct 编码智能体放进�
 【技术主线】抓取 20 个视频下的 38,938 条评论；用两个标签体系不同的 transformer 情绪分类器做自动标注；对分类器输出聚类得到 emotion profiles；再用心理语言学特征刻画各画像；最后抽出具代表性评论，用 control-value theory 的 control 与 value 两个评估维度做理论解释。这条路线是“通用域情感计算 + 无监督画像 + 定性解读”的组合，而不是人工编码的扎根理论路线；其代价是标签本体迁移效度与人工一致性未经检验（片段中未见）。
 【实验/分析主线与发现】最重要的发现是“情绪稀缺、立场主导”：最具代表性的评论主要是在评价 agentic coding，很少直接表达情绪。其次，当情绪出现时，它系统性地围绕两类评估展开——对自身工作的掌控，以及编程本身的价值；agents 既能恢复也能侵蚀编程乐趣，取决于评论者把价值定位在效率/创造还是技艺/理解上。第三，情绪客体扩展到已经发生的损失与对软件、社会的风险，超出了个人职业范畴。面向 AIED，作者据此呼吁“validating...**
 
+<!-- paperflow:ea4be2be87a255f6 -->
+## SAGE: A Guardrailed LLM Tutoring System with Scaffolded Self-Regulated Learning for Adult Education
+
+[[Deep Reading - Dec 2026/SAGE-A Guardrailed LLM Tutoring System with Scaffolded Self-Regulated Learning for Adult Educati|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.34661v1](https://arxiv.org/pdf/2612.34661v1)
+
+- **一、论文定位与主论断。SAGE（Scaffolded, Audited, Guided Education）是一篇 CIKM 2026 演示型（demo）系统论文，作者来自新加坡新跃社科大学（Singapore University of Social Sciences）。它的主论断是一个教学技术命题：不受约束的聊天助手倾向于直接把答案交给学习者，这会抬高当次任务表现（in-the-moment performance），却可能侵蚀支撑持久学习的自我调节（self-regulation）能力；因此，保护学习的正确干预点不在模型内部，而在交互协议层。基于这一命题，论文的交付物不是新的建模方法，而是一个可部署、可审计、开源的系统 artefact，让其他团队能够部署并审计自己的脚手架。
+
+二、技术主线：把 SRL 写成不可绕过的界面协议。系统包裹一个商业 LLM，并在其外层设置界面级护栏。第一个关键组件是轻量意图分类器：每一轮用户输入被分类并路由到三种自我调节学习脚手架之一——WriteYourApproach（学习者必须先写出自己的解题思路或草稿）、ParaphraseBeforeProceeding（先用自己的话复述当前理解再继续）、AttemptBeforeReveal（在揭晓答案前先做一次尝试）。效果是：一句「just give me the answer」不会被直接满足，也不会被生硬拒绝，而是被挡在一个有内容的引导步骤之后；学习者提交草稿后，导师的角色从「代写者」切换为「改稿者」。第二个组件是模型与 cohort 的配置：每个 cohort 携带一份由 tutor 维护的领域词汇表（domain glossary），并提供按学习者注入的受保护属性；每轮激活的脚手架会随轮次一同记录，供后续分析聚合。部署形态是 Next.js 应用，含托管 demo 与同步聊天路由，关键的干预点被置于显式的界面控制之下。
+
+三、次要但独立成线的公平性设计。论文把公平性明确标为次要关切，但实现了一个相对完整的在线机制：在线反事实公平审计对每一轮导师生成内容做探针，在 age band、...**
+
 # Language Models
 
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：Language Models
-- 方法：agent
-- 论文/报告：2 篇
+- 方法：agent, language, stat-ml, stat-me
+- 论文/报告：4 篇
 - MiniMax Sparse Attention 2: Hardware-Efficient Long-Context Modeling at Frontier Scale
 - Looped Transformers: From Parameter Efficiency to Inference-Time Scaling
+- Plato's Key: The Shared Geometry of Language Models
+- OmegaLoop: Towards Scalable Deep Looping in Language Models
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -848,21 +995,69 @@ PS-Harness 不修改 agent 本身，而是把一个 ReAct 编码智能体放进�
 - **【论证主线】论文要处理的是一件被两个文献方向分别讨论、但未被统一对待的事情：循环 Transformer（把同一块层反复施加）同时带来了“参数效率”和“推理期深度扩展”两种性质，而社区对后者的证据解读存在系统性歧义。作者先回到 2018 年 7 月机器翻译的两项工作：Dabre & Fujita (2019) 的 recurrent stacking 用共享层替换深层 encoder/decoder，是为了压小模型；Dehghani et al. (2019) 的自适应 Universal Transformer 用共享来在同一句内为不同 token 分配不同计算量并学习停止。这说明“共享”从一开始就不是单一目标。接着，作者把近期的 inference-time scaling 研究（Geiping et al. 2025 的 Huginn 式 middle-block 循环、Ouro 式多出口语言模型栈、Zhuang et al. 2026 的深度范围讨论）接到同一坐标系里，并用图 1 直观展示三者的差异：12 层独立栈（深度 12、12 组参数）、4 层 × 3 遍固定循环（深度 12、4 组参数）、以及 per-token 1/2/3 遍的自适应循环（深度 4/8/12，同一模型内不同 token 深度不同）。
 【概念主线】论文真正的理论贡献是一个区分：当模型在“执行一串操作（composition）”时，中间结果对下一步可能是必需的，但它对最终答案的信息量很低；当模型在“迭代精化（refinement）”时，每次遍历更新的是对最终输出的估计。这个看似朴素的区分同时解释了三件事。(1) 中间预测监督：在精化里它提供有用梯度，在组合里它会诱导模型拟合对小任务有用、对长链失效的捷径，所以“监督既可能有益，也可能有害”两者并不矛盾。(2) 测试时扩展的归因：混合任务中精度提升可能完全来自精化，因此不能用“pass-k 更准”来证明模型能执行比训练更长的操作链——这正是论文点名要解决的 key challenge。(3) 设计与评测：状态 H(r) 允许携带独立的暂定答案...**
 
+<!-- paperflow:bd6a6793c68778c4 -->
+## Plato's Key: The Shared Geometry of Language Models
+
+[[Deep Reading - Dec 2026/Plato's Key-The Shared Geometry of Language Models|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.33762v1](https://arxiv.org/pdf/2612.33762v1)
+
+- **一、问题与论点：论文把 Platonic Representation Hypothesis 从表示相似性推进到功能性迁移。PRH 认为独立训练的网络会收敛到对现实的共享表示，已有 CKA、mKNN、局部邻域和全局关系等证据；但这些证据主要说明表示相似，不说明一个冻结模型能把另一个模型的隐藏状态用于自己的前向计算。作者提出更严格的问题：能否用简单的几何保持映射，把 donor LLM 的单个实体状态 patch 到 recipient LLM，使其输出从自己的答案翻转为 donor 的答案。论文的答案是肯定但有限定的：在 single-hop factual recall 和基座 LLM 上，确实存在可组合、可恢复部分失败事实的共享事实几何。二、方法主线：Plato’s Key 是闭式仿射映射 zB_hat = μB + s R(zA − μA)，只包含中心化、正交对齐和统一缩放。它不依赖梯度训练，因而比 MLP 或 gradient-trained adapter 更接近对几何结构本身的检验。实验提取实体最终 token 在 early-to-middle layer 的残差流状态作为 factual key，pad 到 recipient 对应层，依赖 recipient 下游层完成答案检索。每对模型只用训练集中两模型都答对的 prompt 拟合，并在验证集上选择层对；测试也用两模型都答对的 held-out prompts。迁移准确率通过同 relation、不同 entity 的 prompt 配对，检查 recipient 是否在 greedy decoding 下输出 donor 的答案；同时以 within-model transfer accuracy 作为对照。三、实验主线：作者覆盖 12 个开源基座 LLM、8 个家族、1.5B–27B 参数和 132 个有向模型对，使用 8,800 条 single-hop facts、16 个 relation，按 entity 做 70/15/15% 划分。实验分三块：成对跨家族迁移与替代映射比较；共享空间的...**
+
+<!-- paperflow:46f88feadd29ab49 -->
+## OmegaLoop: Towards Scalable Deep Looping in Language Models
+
+[[Deep Reading - Dec 2026/OmegaLoop-Towards Scalable Deep Looping in Language Models|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35519v1](https://arxiv.org/pdf/2612.35519v1)
+
+- **【问题】这篇论文研究 loop depth 能否成为 LLM 的 scaling axis。所谓 looped Transformer，是反复把同一组权重共享的层块应用到演化中的 hidden state 上，从而在不增加参数的情况下增加有效深度。已有工作把这一范式扩展到 MoE，并报告精度或训练效率收益；但作者指出，loop depth 还没有被证明是可靠且高效的 scaling axis：受控研究中额外 loop 的精度收益迅速递减，验证损失甚至随推理深度增加停止改善；同时标准自回归解码下同一 token 的多次 loop 必须串行，解码延迟随 loop depth 近似线性增长。近期模型多用 2–3 次 pass：Loopie 每层两次、SMELT/GLM-5.4 将一层块跑两次、MiMiMo 只共享 expert 权重、Inkling 2 Mini 将中间层跑三次，说明循环粒度尚未统一。
+【洞察】OmegaLoop 的出发点是：循环中间状态不只是“还没算完的中间量”，还可以一物两用——既作为逐步精化的预测基础，也在解码时被复用。要实现这一点，需要让任意 loop 后的状态都能被 coda 直接读出，同时让跨 loop 转移足够轻，便于投机验证和并行解码。
+【方法】论文提出四项技术。CLR 用 identity residual stream 把标准 pre-norm residual 扩展到跨 loop：整个 shared core 被包在跨 loop 残差中，每次 loop 在 residual stream 上叠加轻量 refinement，coda 可从任意深度读出 logits；其逐维门控变体用 Wβ、bβ、γ 共享跨 pass，额外 H²+2H 参数。Stochastic Loop Training 在每个 batch 把 64 条序列按 28/16/12/8 分到深度 1–4，监督所有深度，鼓励单调精度并让浅层 loop 也变得可靠。ASD 用浅层 loop 作为 early verifier：drafter 提出 token block，浅层 lo...**
+
+# Machine Learning
+
+<!-- paperflow-topic-summary:start -->
+## PaperFlow Summary
+- 概念：Machine Learning
+- 方法：待从后续精读中沉淀
+- 论文/报告：1 篇
+- When Does Data Mixing Superscale?
+- 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
+<!-- paperflow-topic-summary:end -->
+
+<!-- paperflow:06bd67ecfbdcc6e0 -->
+## When Does Data Mixing Superscale?
+
+[[Deep Reading - Dec 2026/When Does Data Mixing Superscale|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.21025v1](https://arxiv.org/pdf/2612.21025v1)
+
+- **论文从一个反直觉的问题出发：如果两个数据源的独立学习曲线完全相同，混合它们还能不能节省样本预算？如果能，收益由什么决定？作者将“用更少或同等混合数据取得优于单一来源的学习极限”称为 superscaling，并用 Gaussian linear regression 建立一个可解析框架来刻画其收益与边界。与通常的经验数据混合研究不同，本文刻意让不同来源具有相同的独立学习曲线，但让它们的任务相关信息在方向、重叠和互补性上不同，从而把混合收益从“来源本身更快或数据更多”中分离出来。作者用协方差矩阵表示来源：特征值对应批内变化，各向异性对应不同方向的信息不均衡，协方差旋转对应批次间方向差异；任务参数 θ 与协方差的对齐关系决定来源包含多少任务相关信息。这样，来源的效用就不只是其独立学习极限，还包括它在任务相关子空间中的覆盖与与其他来源的互补程度。
+
+论文的第一组结果是：独立学习曲线相同并不意味着混合收益相同。来源之间任务相关信息的重叠方式不同，会改变混合后的学习极限；互补性强的来源组合可以取得更低的混合风险，而高度重叠的来源组合收益有限。这一结果直接挑战只按单源 scaling curve 评价数据源的做法。
+
+第二组结果关注随机获取。作者发现，在随机选择来源组合时，平均学习可能变慢，尽管对几乎每个固定来源集合学习都更快。其机制在于差的来源组合虽然可能不常见，但风险很高，足以拖慢平均学习；加入独立来源可以降低坏组合的影响并消除这种放缓，而即使最优地重新分配现有来源样本也无法做到。这一区分很重要：当问题是来源支持不足或缺少独立方向时，重加权不是新增数据的替代品。
+
+第三组结果研究补集性缺口。作者证明，即使补集性支持中存在零密度缺口，也可能阻止达到最优混合 minimax scaling；随后给出达到最优速率的尖锐条件。其直觉是：如果任务相关方向没有被来源覆盖，那么无论怎样在已有来源间分配样本都无法补上这一方向的信息；新增独立来源或改变来源支持集才可能解决问题。论文还把上述结果扩展到自监督学习，声称相同的互补性—信息缺口—最优速率分析仍然适用。
+
+数值实验方面，作者使用 NumP...**
+
 # AI Agents
 
 <!-- paperflow-topic-summary:start -->
 ## PaperFlow Summary
 - 概念：AI Agents
-- 方法：agent, language, optimization, deep-learning, gui-agent, stat-ml, stat-me
-- 论文/报告：8 篇
+- 方法：agent, ai-for-science, generation, language, reasoning, optimization, deep-learning, gui-agent
+- 论文/报告：11 篇
 - BayesianAgent: Guiding Agentic Evolution with Bayesian Optimization
 - Training Language Models to Orchestrate Their Own Exploration
-- ConstructionBench: How Does Collaborative Visual Construction Scale?
-- 4DCodeArena: Benchmarking Coding Agents for Executable 4D World Modeling
 - VideoGeneralist: Coding Agents Are Strong Video Reasoners
-- Semi-Privileged Critics for Real-World RL
 - When to Remember: Working-Set Scheduling for Agentic RL Rollouts
 - CoCo-Alpha: Continual Co-Evolving Long-Horizon Agentic On-Policy Self-Distillation for Alpha Mining
+- INTELLECT-4: Technical Report
+- Hy World 3: Towards High-Resolution, Large-Scale, and Editable 3D Worlds Generation
+- CSForge: Towards Autonomous Construction of Verifiable Environments for Computer Science Research Agents
 - 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
 <!-- paperflow-topic-summary:end -->
 
@@ -897,33 +1092,6 @@ BayesianAgent 是一篇面向“智能体演化”的分配策略论文。它不
 【三、方法主线】作者提出 LOrE（Learning to Orchestrate Exploration），两阶段训练 orchestrator。第一阶段用合成 rollout 做中训练，让模型学会 orchestration 的基本行为：拆解方向、派发 agent、读取结果、维护上下文、决定继续或停止。第二阶段用多轮 RL 优化 orchestrator，奖励由下游任务奖励与 exploration bonus 组成；下游奖励保证解题正确，探索奖励鼓励提出新方向、抑制冗余与过早终止。推理时，orchestrator 在多轮循环中提出方向、并行执行 agent、把结果累积进上下文，直到停止或达到回合上限，再写最终答案。
 【四、实验主线】论文先做诊断实验：direction-level 分析显示 CoT 越长，新方向占比越低；oracle hint 实验表明，外部指出当前方向不可靠能提高模型放弃该方向的比例，暗示模型并非完全不能识别错误，而是缺少自发切换机制；预测...**
 
-<!-- paperflow:82b9b49558d94d43 -->
-## ConstructionBench: How Does Collaborative Visual Construction Scale?
-
-[[Deep Reading - Dec 2026/ConstructionBench-How Does Collaborative Visual Construction Scale|Deep Reading]]
-
-[https://arxiv.org/pdf/2612.22831v1](https://arxiv.org/pdf/2612.22831v1)
-
-- **【动机与问题】
-多智能体系统被广泛当作扩展单 agent 能力的路径，但“加人是否真的更快”缺少可控证据。以往 agent scaling 研究多在对话或软件任务上看成功率，无法刻画共享物理环境中并发动作既可能互助也可能互扰的情形。论文追问：在需要共享工作区、共享物件、需要互相让路甚至合力搬抬的视觉建造任务里，团队规模扩大后速度与正确性如何缩放？何时收益递减、何时反转？
-
-【环境与协议】
-ConstructionBench 设置两条任务线：(1) 2D 拼图，拼图块放在公共堆里、朝向任意旋转，全部可见；(2) 3D 网格对齐积木搭建，带简化抬举约束。agent 通过工具调用观察并操作工作区，观测为图像 + 文本；agent 之间可通信，并通过工具调用维护共享白板记录分工与进度。规则上每人有一块自己的工作区 spot，只能把件 take 到自己这里，别人不能拿走；可以把件 hand 给队友。weighted 任务额外提供 help 动作，某些砖块必须多人同时抬举才能放置。时间模型是关键设计：思考也计时（“the longer you deliberate, the more time passes before you act”），因此推理与并行 agent 在时间预算上直接竞争。任务尺寸分 9/36/144/324 四档，团队规模从 1 扫到 32，并分 plain / weighted 两种物理约束。
-
-【指标与判定】
-论文定义相对单 agent 加速比 S(n)=T(1)/T(n) 与团队翻倍加速比 D(n)=T(n)/T(2n)，以线性缩放 S(n)=n、D(n)=2 作为理想基准，把“规模收益递减”量化为可比较曲线。完成判定采用两个 LLM judge：两人一致且引用的证据能在运行日志中核对，才报告对应标签；judge 接收全部消息与白板笔记，因此沟通行为也在被审视之列。评测流程还专门检测“声称完成但实际未完成”的虚假完成。跨任务比较先在每个 (模型, 任务尺寸, 团队规模) 组合内平均，再跨组合平均。评测覆盖四个前沿模型、中等推理强度；检索片段可见的模型名有...**
-
-<!-- paperflow:3df0702ee1f08542 -->
-## 4DCodeArena: Benchmarking Coding Agents for Executable 4D World Modeling
-
-[[Deep Reading - Dec 2026/4DCodeArena-Benchmarking Coding Agents for Executable 4D World Modeling|Deep Reading]]
-
-[https://arxiv.org/pdf/2612.22564v1](https://arxiv.org/pdf/2612.22564v1)
-
-- **① 研究问题与动机：论文关注 coding agents 在 visually grounded、executable 4D world modeling 上的能力评测。这里的 4D 不是生成一段好看视频，而是让 agent 从图像或视频前缀恢复可编辑 3D 场景，并在同一世界上向新目标演化。作者指出，单图/视频片段对未见表面和物理参数欠定，后续交互会约束这些歧义；视频前缀还固定物体身份、运动相位和先前状态变化。一个场景可能从开场相机看正确，但一运动就散架；动画可能到达目标，却违反观察到的结构或自身历史。已有基准只覆盖静态程序建模、输入运动回放或纯文本仿真等孤立切片，缺少端到端评测。
-② 方法与基准设计：4DCodeArena 包含 158 个任务（79 image-conditioned、79 video-prefix），覆盖 7 个场景域和 6 个任务族。每个任务提供视觉参考和 goal-focused English specification；任务说明采用 plan-free/plan-invariant brief，把可见 3D 事实、规定目标和排除的未观测几何分开，避免泄露解法。Agent 在隔离 Harbor 容器中最多运行 4 小时（8 vCPUs、24 GiB RAM、20 GiB 磁盘、headless Blender 4.0.2），需要构建 editable Blender scene 并渲染演化。视频任务还要重建完整观测前缀，并在观测边界后继续，保持身份、运动相位和先前状态变化。
-③ 验证与评分：sealed verifier 使用 4,233 项 graded atomic checks，分为 World Construction 和 World Transition。Construction 检查 entity form、spatial layout、physical support；Transition 检查 goal completion、motion quality、physical causality、dependent state...**
-
 <!-- paperflow:f74865cb7bccf815 -->
 ## VideoGeneralist: Coding Agents Are Strong Video Reasoners
 
@@ -939,17 +1107,6 @@ ConstructionBench 设置两条任务线：(1) 2D 拼图，拼图块放在公共�
 1. VideoGeneralist 把最小配置 coding agent 作为 solver。所有视觉信息通过同步 CLI 查询接口 `cva perceive` 获得；solver 选择视频、时间窗、帧率并构造 prompt，VLM 返回文本观察，solver 根据观察决定下一步。片段中的示例调用如 `cva perceive --media Vk.mp4 --fps 2 --prompt ...`。
 2. 初始指令只描述接口，不规定推理策略。初始技能库只有一个基础 skill，解释如何调用 perception 以及答案选项表；solver 可自行写代码抽帧、切窗、拼接、解析返回。检索片段强调 perception 是同步的，应按需顺序调用；不要在 perceive 外再套 shell timeout，外层 runner 有总时限。
 3. 技能是目录形式的可复用指令包：包含 instructions，可选 supporting scripts、prompt templates 和 tests。solver 先看名称与描述，再...**
-
-<!-- paperflow:d89b8b8031ea3753 -->
-## Semi-Privileged Critics for Real-World RL
-
-[[Deep Reading - Dec 2026/Semi-Privileged Critics for Real-World RL|Deep Reading]]
-
-[https://arxiv.org/pdf/2612.23433v1](https://arxiv.org/pdf/2612.23433v1)
-
-- **【问题主线】论文从真实世界 off-policy RL 的两个耦合瓶颈出发。第一个是长时程信用分配：奖励稀疏且只在终端给出，TD 学习必须跨很长链条 bootstrap，误差被放大；第二个是价值函数近似：高维原始观测使 TD target 噪声大；两者在 function approximation + bootstrapping + off-policy 的 deadly triad 下相互放大，导致 critic 与 policy 同时不稳定（Sutton & Barto, 1998; van Hasselt et al., 2018）。作者指出仿真之所以好做，是因为 ground-truth 状态同时提供了两个结构性优势：中间奖励（Ng et al., 1999 的奖励塑形传统）与非对称特权 critic（Pinto et al., 2018）。真实世界的 visuomotor 策略学习拿不到这两个信号——这就是论文瞄准的空白。
-
-【技术主线】SPC 的核心主张是：把前沿 VLM 放到事后（hindsight）作为"半特权"信号源，而不是放进实时控制回路。VLM 对 rollout 提供两类信号：(i) 对预定子任务完成的二值中间里程碑奖励 r_t ∈ {0,1}；(ii) 任务进度相关的高层文本状态属性 ℓ_t（如 approaching → resting on edge → seated in case），并且 ℓ_t 只追加到 critic 输入、不进入 actor。critic 写成 Q_φ(o_t, π_θ(a_t|o_t), ℓ_t)，TD target 为 r_t + γ Q_φ(o_{t+1}, π_θ(a_{t+1}|o_{t+1}), ℓ_{t+1})，因此 next-state 目标也带 ℓ_{t+1}，actor 始终保持观测-only。机制上，中间奖励缩短了 bootstrap 时程、给 TD target 提供锚点，状态属性把 critic 本要在隐空间中靠预测 TD 目标自己学出来的进度特征显式供给，从而简化价值估计。因为两个信号只...**
 
 <!-- paperflow:3255c6d145e2687d -->
 ## When to Remember: Working-Set Scheduling for Agentic RL Rollouts
@@ -976,30 +1133,64 @@ COCO-ALPHA 把 alpha mining 形式化为部分可观测马尔可夫决策过程�
 三、实验主线：未见 seed 与跨窗口检验
 实验使用专家整理的 AlphaOPD-3.5k，包...**
 
-# Machine Learning
+<!-- paperflow:a2aa9853e69d7fc2 -->
+## INTELLECT-4: Technical Report
 
-<!-- paperflow-topic-summary:start -->
-## PaperFlow Summary
-- 概念：Machine Learning
-- 方法：待从后续精读中沉淀
-- 论文/报告：1 篇
-- When Does Data Mixing Superscale?
-- 画像/前沿：该主题来自当前精读论文与研究画像的交集，供 Wiki 可视化和后续检索使用。
-<!-- paperflow-topic-summary:end -->
+[[Deep Reading - Dec 2026/INTELLECT-4-Technical Report|Deep Reading]]
 
-<!-- paperflow:06bd67ecfbdcc6e0 -->
-## When Does Data Mixing Superscale?
+[https://arxiv.org/pdf/2612.35428v2](https://arxiv.org/pdf/2612.35428v2)
 
-[[Deep Reading - Dec 2026/When Does Data Mixing Superscale|Deep Reading]]
+- **（一）定位与问题。INTELLECT-4 是 Prime Intellect 的第四代开放权重模型，284B 总参数、13B 激活参数，基座为 DeepSeek-V4-Flash-Base，目标是长时程 agentic work。作者的核心判断是：开放权重模型在长时程智能体任务上的表现，取决于后训练数据、环境、agent harness 与 RL 基础设施的协同设计；而当前许多开放权重模型只开放权重，不开放产生这些权重的数据管线、验证器与 RL 系统，导致难以复现。论文因此把“开放权重 + 开放核心栈 + 技术报告”作为整体贡献，而不仅是报告一个模型分数。
+（二）技术主线。模型支持 1M token 上下文与 low/high/max 三档 reasoning effort。训练分两阶段：先用 Data Factory 生成并筛选 SFT 轨迹与 RL 任务，在 136B tokens 上做 SFT；再在约 21,400 个可验证 agentic 任务上做异步 RL，支持超过 20,000 个并发 rollout，共 1,130 步，在 456 块 B200 GPU 上耗时 9.5 天。Data Factory 的片段显示其强调任务有效性、verifier 质量、一次性过滤、终端任务约 3,300 个，并过滤坏测试/过严测试与会通过预装包或构建缓存泄露 ground truth 的容器镜像；开放式研究任务使用 soft verification。模型在 prime-agent 中训练，因此原生以递归语言模型（RLM）方式运行：在持久 Python kernel 中写代码、从代码调用工具、在超出上下文窗口时压缩上下文、把子任务委派给子 agent。RL 基础设施采用分离式 prefill/decode（13 个 prefill 节点、20 个 decode 节点、264 GPU）与并发控制逻辑；片段可见吞吐下降阈值与队列占比超过 15% 时降低并发上限等过载控制。三档 reasoning effort 在同一个 RL run 中训练，奖励需要表达 token 在不同 ef...**
 
-[https://arxiv.org/pdf/2612.21025v1](https://arxiv.org/pdf/2612.21025v1)
+<!-- paperflow:36ba6db072621480 -->
+## Hy World 3: Towards High-Resolution, Large-Scale, and Editable 3D Worlds Generation
 
-- **论文从一个反直觉的问题出发：如果两个数据源的独立学习曲线完全相同，混合它们还能不能节省样本预算？如果能，收益由什么决定？作者将“用更少或同等混合数据取得优于单一来源的学习极限”称为 superscaling，并用 Gaussian linear regression 建立一个可解析框架来刻画其收益与边界。与通常的经验数据混合研究不同，本文刻意让不同来源具有相同的独立学习曲线，但让它们的任务相关信息在方向、重叠和互补性上不同，从而把混合收益从“来源本身更快或数据更多”中分离出来。作者用协方差矩阵表示来源：特征值对应批内变化，各向异性对应不同方向的信息不均衡，协方差旋转对应批次间方向差异；任务参数 θ 与协方差的对齐关系决定来源包含多少任务相关信息。这样，来源的效用就不只是其独立学习极限，还包括它在任务相关子空间中的覆盖与与其他来源的互补程度。
+[[Deep Reading - Dec 2026/Hy World 3-Towards High-Resolution, Large-Scale, and Editable 3D Worlds Generation|Deep Reading]]
 
-论文的第一组结果是：独立学习曲线相同并不意味着混合收益相同。来源之间任务相关信息的重叠方式不同，会改变混合后的学习极限；互补性强的来源组合可以取得更低的混合风险，而高度重叠的来源组合收益有限。这一结果直接挑战只按单源 scaling curve 评价数据源的做法。
+[https://arxiv.org/pdf/2612.34622v2](https://arxiv.org/pdf/2612.34622v2)
 
-第二组结果关注随机获取。作者发现，在随机选择来源组合时，平均学习可能变慢，尽管对几乎每个固定来源集合学习都更快。其机制在于差的来源组合虽然可能不常见，但风险很高，足以拖慢平均学习；加入独立来源可以降低坏组合的影响并消除这种放缓，而即使最优地重新分配现有来源样本也无法做到。这一区分很重要：当问题是来源支持不足或缺少独立方向时，重加权不是新增数据的替代品。
+- **1. 论文定位与动机：Hy-World 3 是 HyWorld Team 提出的多模态世界模型报告，目标是系统推进 Hy-World 2，面向高分辨率、大规模、可编辑的 3D 世界生成。作者认为生成这样的世界需要连接视觉合成、忠实空间表示和目标导向操控，因此把问题拆成 generator、reconstructor、composer 三个互补模块。
+2. 技术主线：generator 生成全景图和高分辨率新视角，为场景创建、扩展和编辑提供视觉观测；检索片段显示其采用 camera-indexed RoPE，用 6-D 相机坐标而非纯时间顺序编码帧，使物理接近的区域在位置编码上接近，重访区域可关注早期观测，并支持长时程外推。reconstructor 进行 reference-guided 3DGS reconstruction，在 single forward pass 中产生 Gaussian splats，并支持 partially conditioned reconstruction（已知相机位姿、部分深度图等几何先验），输出几何准确、视觉忠实的 3D 表示，作为交互和下游仿真的空间基础。composer 使用 coding agents 编辑/分解重建场景并集成 mesh assets：从 3DGS 场景解耦前景对象，用 Hy3D 生成的可编辑 mesh 替换并保留背景 Gaussians，用户可交互平移、旋转、缩放或替换 mesh；还支持 blockout-guided scene composition、world extension/editing、多场景连接为单一可导航世界。三模块通过持久 3DGS 表示衔接。
+3. 实验主线：与 Marble 1.1-Plus、Lyra 2.0、Hy-World 2.1 比较。Lyra 2.0 不产生中间全景，仅参加 explorable 3D worlds 评测；全景评测只比较 Marble 1.1-Plus 和 Hy-World 2.1。基准为第三方构建的 200 个场景，覆盖 photorealistic 43....**
 
-第三组结果研究补集性缺口。作者证明，即使补集性支持中存在零密度缺口，也可能阻止达到最优混合 minimax scaling；随后给出达到最优速率的尖锐条件。其直觉是：如果任务相关方向没有被来源覆盖，那么无论怎样在已有来源间分配样本都无法补上这一方向的信息；新增独立来源或改变来源支持集才可能解决问题。论文还把上述结果扩展到自监督学习，声称相同的互补性—信息缺口—最优速率分析仍然适用。
+<!-- paperflow:12433258bd4c1410 -->
+## CSForge: Towards Autonomous Construction of Verifiable Environments for Computer Science Research Agents
 
-数值实验方面，作者使用 NumP...**
+[[Deep Reading - Dec 2026/CSForge-Towards Autonomous Construction of Verifiable Environments for Computer Science Research|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35575v1](https://arxiv.org/pdf/2612.35575v1)
+
+- **CSForge 是一篇关于“研究智能体环境基础设施”的论文，而不是提出新的研究智能体模型。它的出发点是：LLM-based agents 正在从文献综述、idea generation 走向端到端计算机科学研究（CSR），但这类智能体的评估与改进依赖可靠、可扩展的环境；现有 benchmark 要么偏向复现/实现，要么依赖 LLM judge，难以同时满足可执行、可验证和可规模化构造。
+论文把问题定义为：如何把已发表论文及其公开 artifact 自动转化为可验证的 CSR 环境？这里的“可验证”至少包含三层：任务可执行；环境与源 artifact、论文报告发现和重复运行一致；评估协议不容易被 shortcut 绕过。论文还强调任务应有 room for improvement，否则只是复现练习，无法评估智能体发现和改进方法的能力。
+方法上，CSForge 由三阶段组成。第一阶段 paper filtering：在 16,962 篇来自 13 个顶会、覆盖七个 CSRankings 子领域的 main track 论文上，结合 agent-based information extraction 与 rule-based verification，筛选出 artifact 足以支持可执行任务、且任务忠实于原研究问题的论文；片段还暗示筛选会考虑标准 GPU 计算需求、实验规模和工作类型等可行性维度。第二阶段 task synthesis：基于人类研究经验构造结构化研究任务，显式化研究目标、实验约束和评估协议，并通过迭代 attack-and-repair 精炼协议，以应对 shortcut solutions。第三阶段 environment deployment：复现参考实验、构建可执行环境，并检查与源 artifact、报告发现和重复运行的一致性；Conclusion 还提到提供标准化 baseline 和评估协议。片段显示多数复现偏差不超过 5%，少数 outlier 被归因于实验简化。
+实验结果方面，作者在抽样的 filter-passing papers 上报告...**
+
+<!-- paperflow:f986a23fcc498b13 -->
+## $R^3$ = RSI Freedom? One Model, Three Roles, and the Ability to Improve the Improver
+
+[[Deep Reading - Dec 2026/$R^3$ = RSI Freedom-One Model, Three Roles, and the Ability to Improve the Improver|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35479v2](https://arxiv.org/pdf/2612.35479v2)
+
+- **1）论文从一个直接问题出发：既然语言模型可以在权重空间编辑别的网络，能否让模型改写自己的权重，从而变成更好的权重编辑器？作者认为既有 RSI 多发生在代码、提示或 agent 工作流层面，而权重空间自我编辑仍缺少“编辑器自身也作为进化对象”的闭环。R^3 的答案是三层嵌套：solver 在任务上执行；editor 通过低秩或稀疏权重补丁修复 solver；meta-editor 根据候选 editor 的修复效果选择并改写 editor 自身。所有角色可由同一 base model 的副本承担，因此是 one model, three roles。2）方法上，内层给编辑器任务目标、故障证据和激活访问权，允许它运行 simulator trials 后提交 sparse patch；repair score 奖励恢复失败与保留成功，惩罚丢失成功、编辑过大和额外试验次数。外层让父代 checkpoint 产生候选编辑并让独立副本接收更新，输入父代自己的失败修复记录，再按候选 editor 在固定 panel 上的平均 repair score 排序；最会修 solver 的 editor 改写自己，成为下一代。控制实验暴露第 0/63 block 的 MLP 输出矩阵，每次更新最多 64 个 factor columns，且 ‖BA‖_F ≤ 0.1‖W_parent‖_F；内层每次 50 次 simulator trials、最多改 4% 参数。3）控制策略实验用 Qwen3.8-27B 作为 E0，在 WeightBench 的 MountainCar、Pendulum、CartPole 120 个 controller panel 上连续四代。平均 R 从 0.2877 升至 0.3699（+28.6%）；Pendulum +0.1157、MountainCar +0.1077、CartPole +0.0231；有效提交 69→77/120。Ectrl4 迁移到未见 Acrobot 时达到 0.3892，而 E0 为 0.0689。4）数学修复中，Qwen3.5-2B...**
+
+<!-- paperflow:eeaf704bc87ad8a1 -->
+## Senior SWE-bench: Evaluating Coding Agents as Senior Software Engineers
+
+[[Deep Reading - Dec 2026/Senior SWE-bench-Evaluating Coding Agents as Senior Software Engineers|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.35119v1](https://arxiv.org/pdf/2612.35119v1)
+
+- **一、问题动机。论文指出，编码 agent 的实际使用方式与主流 benchmark 的评估方式存在结构性错位。真实 senior 工程工作通常由欠指定的自然语言目标驱动，要求 agent 理解隐含上下文、做系统设计、从用户症状出发调查并修复复杂 bug，并写出符合代码库整体标准的高质量代码；background agent 还可能从 Slack 等界面接收指令，在 sandbox 中自行补环境。相反，流行 benchmark 的 bug 任务常指向根因，feature 任务常写明接口和行为，重点考核 behavioral correctness，更像在评估 junior engineer。作者进一步论证，这一差距无法仅靠改写任务文案解决，因为预写 verifier 需要完整接口规范，难以适配多个有效解；LLM-as-a-judge 虽然灵活，却放弃执行代码的可靠性。二、方法主线。论文提出两个评分机制：verification agent 针对每个候选解编写 verifier tests，以动态检查行为正确性；taste judge 以 grounded 方式评估代码质量。行为正确性分数 C 为所有预写测试与 verification agent 编写测试全部通过的任务比例；taste 分数 T 从片段可读为按正确性加权的 judge 质量给分均值。任务生成 pipeline 中，AI agents 与专家软件工程师配对构造和审核任务。三、Benchmark。Senior SWE-bench 包含 100 个任务，50 个 public、50 个 held-out 以抵抗污染；任务分为 design-and-build 和 investigate-and-fix；指令自然欠指定，平均长度约为 SWE-Bench Pro 中位长度的 26%。四、实验与结果。论文评估 46 个 frontier agent 配置，报告最佳 behavioral-correctness avg@3 为 60.7%，最佳 overall avg@3 仅 34.6%；correctness 与 t...**
+
+<!-- paperflow:ed9b62084b7d2741 -->
+## Self-Managing Agent Teams Achieve Collective Intelligence
+
+[[Deep Reading - Dec 2026/Self-Managing Agent Teams Achieve Collective Intelligence|Deep Reading]]
+
+[https://arxiv.org/pdf/2612.34628v1](https://arxiv.org/pdf/2612.34628v1)
+
+- **论文从一个结构性观察切入：多智能体系统把「工作」交给整个团队，却把「组织」留给单一心智。第一类做法是设计者在 harness 中预先固定角色、团队规模与信息流；第二类做法是设置一个中央 orchestrator，随任务展开为所有人派活。作者认为这在长时程任务中必然失效：随着进展推进，合适的组织结构会持续漂移，这种漂移既没有设计者能预见，也没有 orchestrator 能跟上；而且 orchestrator 被剥离到细节之外，又要一次性聚合所有人的更新，成为信息瓶颈。因此论文提出 Self-Managing Agent Teams（SMAT）：组织（organizing）与工作一样属于整个团队，每个成员都持有同等权限去塑造团队。
+
+SMAT 的机制可以分为四个层面。第一，团队生命周期由任何成员发起：成员可以决定其他成员加入（join）、暂停（pause）、恢复（resume）、离开（leave），团队规模随进展动态变化，而不是固定为 N 或由中央调度者一一指派。第二，递归招募与交接：任何成员都可以招募新同伴，招募者写一份描述子任务的 handoff note，并选择新同伴是继承其私有上下文的副本还是从全新会话开始；被招募者获得与招募者同等的权限，可以继续招募，因此组织行为可以沿着任务的不同分支并行发生——这是它与「中央调度者 + 固定团队」的最根本差别。第三，共享上下文的集体策展：每个成员都能修改团队已知的内容，使共享板保持当前；与 Agensh 的关键对照是，SMAT 允许成员在作用域变化时更新 claim、在离开时撤回 claim，而 Agensh 保留原始 claim 使其仍可检索，可能误导其他成员对任务归属的判断。成员各自把相关更新检索进私有上下文，共享板则保持精简。第四，双向塑形：团队不仅被工作结构决定，也能反过来改写工作结构。论文举出的例子是开发者逐个往 media.py 添加音频格式（WMA、DSD、Opus、MXF）造成串行瓶颈，SMAT 把它拆成可被当前与未来同伴独立认领的多个独立模块，将瓶颈转化为并行机会。作者的总结是：贡献从「让模型更好地协作」转向...**
